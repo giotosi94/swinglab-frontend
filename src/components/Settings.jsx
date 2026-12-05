@@ -7,13 +7,16 @@ export default function Settings({ settings, setSettings, saveSettings, settings
 
   return (
     <div>
-      <h2 style={{ marginBottom: 20 }}>⚙️ Settings</h2>
+      <div style={{ marginBottom: 22 }}>
+        <div style={{ fontSize: 11, color: "#64748b", letterSpacing: 1.4, textTransform: "uppercase", marginBottom: 4 }}>Configurazione</div>
+        <h2 style={{ margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: -0.5 }}>Settings</h2>
+      </div>
       <TradingChannels />
 
       <div style={{
         background: '#0f172a',
-        border: '1px solid #1e293b',
-        borderRadius: 12,
+        border: '1px solid rgba(148,163,184,0.12)',
+        borderRadius: 16,
         padding: 16,
         marginBottom: 16,
         fontSize: 12.5,
@@ -29,8 +32,8 @@ export default function Settings({ settings, setSettings, saveSettings, settings
       {/* AVANZATO */}
       <div style={{
         background: '#0f172a',
-        border: '1px solid #1e293b',
-        borderRadius: 12,
+        border: '1px solid rgba(148,163,184,0.12)',
+        borderRadius: 16,
         overflow: 'hidden',
         marginTop: 8,
       }}>

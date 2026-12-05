@@ -127,9 +127,9 @@ export default function Navbar({
   return (
     <div
       style={{
-        background: '#0f172a',
-        borderBottom: '1px solid #1e293b',
-        padding: '10px 20px',
+        background: 'linear-gradient(180deg, #0f172a 0%, #0c1220 100%)',
+        borderBottom: '1px solid rgba(148,163,184,0.12)',
+        padding: '12px 22px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -140,7 +140,7 @@ export default function Navbar({
     >
       {/* Logo + version + regime */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ fontSize: 20, fontWeight: 800 }}>SwingLab</span>
+        <span style={{ fontSize: 21, fontWeight: 900, letterSpacing: -0.4, background: "linear-gradient(90deg,#f8fafc,#a5b4fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>SwingLab</span>
         <span
           style={{
             fontSize: 11,

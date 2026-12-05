@@ -84,11 +84,26 @@ function Card({ children, onClick, style }) {
       style={{
         background: 'linear-gradient(145deg, #0f172a 0%, #0b1220 100%)',
         border: `1px solid ${C.border}`,
-        borderRadius: 14,
-        padding: 16,
+        borderRadius: 16,
+        padding: 18,
         cursor: onClick ? 'pointer' : 'default',
-        boxShadow: '0 8px 30px rgba(0,0,0,0.18)',
+        boxShadow: '0 10px 32px rgba(0,0,0,0.22)',
+        transition: 'border-color .18s ease, transform .18s ease, box-shadow .18s ease',
         ...style,
+      }}
+      onMouseEnter={(e) => {
+        if (onClick) {
+          e.currentTarget.style.borderColor = '#334155';
+          e.currentTarget.style.transform = 'translateY(-1px)';
+          e.currentTarget.style.boxShadow = '0 14px 40px rgba(0,0,0,0.32)';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (onClick) {
+          e.currentTarget.style.borderColor = C.border;
+          e.currentTarget.style.transform = 'none';
+          e.currentTarget.style.boxShadow = '0 10px 32px rgba(0,0,0,0.22)';
+        }
       }}
     >
       {children}
@@ -310,7 +325,8 @@ export default function Dashboard({
           marginBottom: 14,
           padding: 20,
           background:
-            'radial-gradient(circle at 88% 12%, rgba(56,189,248,.10), transparent 30%), linear-gradient(145deg,#0d1729,#070c17)',
+            'radial-gradient(circle at 92% 8%, rgba(56,189,248,.16), transparent 28%), radial-gradient(circle at 8% 90%, rgba(139,92,246,.12), transparent 32%), linear-gradient(155deg,#0c1426,#070b14)',
+          border: '1px solid rgba(148,163,184,0.14)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
@@ -319,7 +335,7 @@ export default function Dashboard({
               Desk · Stance operativa
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <div style={{ fontSize: 28, fontWeight: 900, color: stance.color, letterSpacing: -0.5 }}>
+              <div style={{ fontSize: 34, fontWeight: 900, color: stance.color, letterSpacing: -0.8, lineHeight: 1 }}>
                 {stance.label}
               </div>
               <Pill color={regimeColor}>{regime}</Pill>
