@@ -1,12 +1,18 @@
 import React from 'react';
 
-const box = { background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, padding: 18, marginBottom: 16 };
+const box = {
+  background: '#0f172a',
+  border: '1px solid #1e293b',
+  borderRadius: 12,
+  padding: 18,
+  marginBottom: 16,
+};
 
 function Section({ title, color = '#334155', children }) {
   return (
     <section style={{ ...box, borderLeft: `4px solid ${color}` }}>
-      <h3 style={{ margin: '0 0 12px' }}>{title}</h3>
-      <div style={{ color: '#cbd5e1', fontSize: 12.5, lineHeight: 1.7 }}>{children}</div>
+      <h3 style={{ margin: '0 0 12px', color: '#f1f5f9' }}>{title}</h3>
+      <div style={{ color: '#cbd5e1', fontSize: 12.5, lineHeight: 1.75 }}>{children}</div>
     </section>
   );
 }
@@ -15,7 +21,16 @@ function Cards({ items }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
       {items.map((item) => (
-        <div key={item.title} style={{ background: '#111827', border: '1px solid #1e293b', borderTop: `3px solid ${item.color}`, borderRadius: 9, padding: 12 }}>
+        <div
+          key={item.title}
+          style={{
+            background: '#111827',
+            border: '1px solid #1e293b',
+            borderTop: `3px solid ${item.color}`,
+            borderRadius: 9,
+            padding: 12,
+          }}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 5 }}>
             <span style={{ color: item.color, fontWeight: 800 }}>{item.title}</span>
             {item.badge && <Badge kind={item.badge} />}
@@ -33,12 +48,23 @@ const BADGES = {
   BACKTEST: '#a78bfa',
   SHADOW: '#f59e0b',
   NEW: '#38bdf8',
+  RISK: '#ef4444',
 };
 
 function Badge({ kind }) {
   const color = BADGES[kind] || '#64748b';
   return (
-    <span style={{ fontSize: 9.5, fontWeight: 800, padding: '2px 7px', borderRadius: 999, color, background: `${color}1a`, border: `1px solid ${color}55` }}>
+    <span
+      style={{
+        fontSize: 9.5,
+        fontWeight: 800,
+        padding: '2px 7px',
+        borderRadius: 999,
+        color,
+        background: `${color}1a`,
+        border: `1px solid ${color}55`,
+      }}
+    >
       {kind}
     </span>
   );
@@ -49,12 +75,31 @@ function Table({ head, rows }) {
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
-          <tr>{head.map((h) => <th key={h} style={{ textAlign: 'left', color: '#94a3b8', fontWeight: 700, padding: '6px 8px', borderBottom: '1px solid #1e293b' }}>{h}</th>)}</tr>
+          <tr>
+            {head.map((h) => (
+              <th
+                key={h}
+                style={{
+                  textAlign: 'left',
+                  color: '#94a3b8',
+                  fontWeight: 700,
+                  padding: '6px 8px',
+                  borderBottom: '1px solid #1e293b',
+                }}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.join('|')}>
-              {row.map((cell, i) => <td key={i} style={{ padding: '6px 8px', borderBottom: '1px solid #111827', color: '#e2e8f0' }}>{cell}</td>)}
+              {row.map((cell, i) => (
+                <td key={i} style={{ padding: '6px 8px', borderBottom: '1px solid #111827', color: '#e2e8f0' }}>
+                  {cell}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -66,162 +111,353 @@ function Table({ head, rows }) {
 export default function Guide() {
   return (
     <div>
-      <div style={{ background: 'linear-gradient(135deg,#1e1b4b,#0f172a)', border: '1px solid #4c1d95', borderRadius: 16, padding: 28, marginBottom: 18 }}>
-        <div style={{ color: '#a78bfa', fontWeight: 900, fontSize: 11 }}>SWINGLAB V4 · GUIDA OPERATIVA</div>
-        <h1 style={{ margin: '8px 0 12px' }}>Un portafoglio attivo a più canali, che impara dai risultati</h1>
-        <p style={{ margin: 0, color: '#cbd5e1', lineHeight: 1.7 }}>
-          SwingLab analizza 300 titoli in 11 settori su Alpaca paper. Ogni canale lavora in una fase diversa del mercato:
-          Alpha nei pullback, Max Strategy nei bottom, Trend Leadership nei rialzi, Crash Deploy nei crolli.
-          Il <strong>Learning Machine</strong> aggiorna le soglie in base agli outcome reali; sulla Dashboard trovi un unico
-          <strong> Desk Brief</strong> professionale generato a fine pipeline.
-          Tutti i comandi dei canali si trovano in <strong>Settings → Canali di trading</strong>.
+      <div
+        style={{
+          background: 'linear-gradient(135deg,#1e1b4b,#0f172a)',
+          border: '1px solid #4c1d95',
+          borderRadius: 16,
+          padding: 28,
+          marginBottom: 18,
+        }}
+      >
+        <div style={{ color: '#a78bfa', fontWeight: 900, fontSize: 11 }}>
+          SWINGLAB · SYSTEM BRIEFING (FACTUAL)
+        </div>
+        <h1 style={{ margin: '8px 0 12px' }}>
+          Sistema multi-agente di swing trading US equity su Alpaca
+        </h1>
+        <p style={{ margin: 0, color: '#cbd5e1', lineHeight: 1.75 }}>
+          Questo documento descrive <strong>solo ciò che il software fa oggi</strong>, come risulta dal codice
+          di produzione (backend FastAPI + MongoDB + Alpaca, frontend React). Non è un pitch commerciale:
+          è una mappa operativa per un interlocutore tecnico-finanziario che deve giudicare architettura,
+          rischio e limiti.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
-          <Badge kind="LIVE" /><span style={{ color: '#94a3b8', fontSize: 11 }}>compra davvero (paper)</span>
-          <Badge kind="SHADOW" /><span style={{ color: '#94a3b8', fontSize: 11 }}>osserva, non compra</span>
-          <Badge kind="BACKTEST" /><span style={{ color: '#94a3b8', fontSize: 11 }}>validato solo nel backtest</span>
-          <Badge kind="NEW" /><span style={{ color: '#94a3b8', fontSize: 11 }}>Learning Machine + Desk Brief</span>
-          <Badge kind="OFF" /><span style={{ color: '#94a3b8', fontSize: 11 }}>spento perché peggiora i risultati</span>
+          <Badge kind="LIVE" />
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>esecuzione su conto Alpaca (paper)</span>
+          <Badge kind="SHADOW" />
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>valutazione senza ordine</span>
+          <Badge kind="BACKTEST" />
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>validato offline / non live</span>
+          <Badge kind="RISK" />
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>vincolo hard sul capitale</span>
         </div>
       </div>
 
-      <Section title="1 · Come gira il sistema" color="#22d3ee">
-        <ol style={{ margin: 0, paddingLeft: 18 }}>
-          <li><strong>Dati</strong>: cron-job.org avvia la pipeline Stocks. Un lock impedisce due pipeline contemporanee.</li>
-          <li><strong>Analisi</strong>: per ogni titolo indicatori, struttura e Max Strategy, salvati pronti in MongoDB.</li>
-          <li><strong>MacroAnalyst</strong>: regime (BULL … CRASH), leadership RSP/QQQ/IWM, settori focus ed esposizione.</li>
-          <li><strong>AlphaStrategist</strong>: candidati Alpha e, se attivo, candidati Max / Trend.</li>
-          <li><strong>RiskManager</strong>: limiti di perdita, slot per canale, settori, R/R, size con DPS × Kelly × regime.</li>
-          <li><strong>APM</strong>: gestione posizioni con scale-out 30/30/25 e floor 0/+3/+8%.</li>
-          <li><strong>Executor</strong>: ordini notional, stop e target software, registro trade con il canale di origine.</li>
-          <li><strong>Desk Brief</strong>: a fine pipeline viene generato un unico report LLM professionale (salvato nel SharedBrain).</li>
-        </ol>
-      </Section>
-
-      <Section title="2 · I canali" color="#22c55e">
-        <Cards items={[
-          { title: 'Alpha', badge: 'LIVE', color: '#3b82f6', text: 'Pullback e rimbalzi su titoli sani. Confluence multi-fattore, soglia per settore. Usa gli slot non riservati.' },
-          { title: 'Max Strategy', badge: 'LIVE', color: '#f59e0b', text: 'Bottom e riaccumuli. 4 slot riservati, stop massimo 8% sotto l’ingresso, R/R minimo 1,0. Interruttore in Settings.' },
-          { title: 'Crash Deploy', badge: 'LIVE', color: '#ef4444', text: 'Compra SPY a fette nei crolli (regime BEAR/CRASH, drawdown −8%). Interruttore e modalità in Settings.' },
-          { title: 'Trend Leadership', badge: 'BACKTEST', color: '#a78bfa', text: 'Leader vicini ai massimi e più forti di SPY. 4 slot, uscita sotto EMA50. Prossimo canale da attivare.' },
-          { title: 'Core SPY 60%', badge: 'BACKTEST', color: '#94a3b8', text: 'Quota fissa in SPY che dà il beta di base. Da attivare dopo Trend Leadership.' },
-        ]} />
-        <div style={{ marginTop: 12 }}>
-          <Cards items={[
-            { title: 'Sector Intelligence', badge: 'OFF', color: '#64748b', text: 'Peggiora l’alpha in tutti e quattro i test.' },
-            { title: 'APM Exit Proxy', badge: 'OFF', color: '#64748b', text: 'Toglie circa 10 punti di rendimento.' },
-            { title: 'Rotazione settoriale', badge: 'OFF', color: '#64748b', text: 'Solo informativa.' },
-            { title: 'Parcheggio SPY in BULL', badge: 'OFF', color: '#64748b', text: 'Si attiva troppo poco: sostituito dal Core SPY.' },
-          ]} />
-        </div>
-      </Section>
-
-      <Section title="3 · Learning Machine v3" color="#38bdf8">
+      <Section title="1 · Cosa è SwingLab (perimetro reale)" color="#22d3ee">
         <p style={{ marginTop: 0 }}>
-          Il punto di forza del sistema: gli agenti <strong>imparano dai risultati reali</strong> e aggiornano i parametri
-          in modo controllato (max 25% di variazione per ciclo) con storico versionato.
-        </p>
-        <Cards items={[
-          {
-            title: 'Alpha learn',
-            badge: 'NEW',
-            color: '#3b82f6',
-            text: 'Aggrega per posizione (niente bias scale-out). Aggiorna min_confluence, max_rsi_entry, best/worst setups e settori deboli.',
-          },
-          {
-            title: 'APM learn',
-            badge: 'NEW',
-            color: '#22c55e',
-            text: 'Guarda il prezzo a +5 giorni dopo ogni EXIT. Se esce troppo presto alza le soglie; se esce bene può allentarle.',
-          },
-          {
-            title: 'Param history',
-            badge: 'NEW',
-            color: '#a78bfa',
-            text: 'Ogni set di parametri viene salvato. Endpoint /api/agents/{agente}/param-history per audit e rollback.',
-          },
-        ]} />
-        <p style={{ marginBottom: 0, marginTop: 12 }}>
-          Il learning si lancia con <code>POST /api/agents/learn</code> (o cron dedicato). Arriva un report Telegram
-          riepilogativo. Non cambia la logica di ingresso: regola solo le soglie nel tempo.
-        </p>
-      </Section>
-
-      <Section title="4 · Desk Brief (Dashboard)" color="#8b5cf6">
-        <p style={{ marginTop: 0 }}>
-          Sulla Dashboard principale c’è una sola card <strong>Analisi di Mercato</strong>:
-          un testo continuo stile portfolio manager (regime, leadership, focus/avoid, stance operativa).
+          SwingLab è un <strong>sistema automatico di analisi e trading swing</strong> su azioni USA,
+          con orizzonte tipico multi-giorno. Non è un hedge fund, non gestisce capitale di terzi,
+          non ha track record auditato da terzi. Opera su <strong>Alpaca paper trading</strong>
+          (ordini reali verso l’API, denaro simulato).
         </p>
         <ul style={{ margin: '0 0 0 18px' }}>
-          <li>Generato automaticamente a fine pipeline e salvato nel SharedBrain.</li>
-          <li>Si può forzare con <code>POST /api/agents/professional-report</code>.</li>
-          <li>Se l’LLM non risponde, la card mostra la lettura macro classica come fallback.</li>
+          <li>
+            <strong>Universo</strong>: circa 300 ticker azionari USA organizzati per settori (mappa
+            ETF settoriali tipo XLK, XLF, XLV, XLI, XLY, XLP, XLE, XLU, XLB, XLC, …). SPY/QQQ/IWM/RSP
+            sono usati come <em>riferimento macro e di relative strength</em>, non come universo primario
+            di stock-picking.
+          </li>
+          <li>
+            <strong>Metalli</strong>: GLD e SLV sono nell’universo operativo con sleeve dedicata
+            (esposizione combinata massima 10% dell’equity), gestita dal RiskManager.
+          </li>
+          <li>
+            <strong>Broker</strong>: Alpaca — ordini buy in modalità <em>notional</em> (size in dollari,
+            fractional shares). Stop e target sono gestiti anche a livello software (APM / executor),
+            non solo come sola dipendenza dagli ordini broker.
+          </li>
+          <li>
+            <strong>Sessione 23/5</strong>: il sistema riconosce regular hours, pre/post market e overnight
+            secondo calendario Alpaca (timezone America/New_York), con pausa di maintenance ~20:00–21:00 ET.
+            Un loop interno di positions-tick (configurabile, tipicamente 15 minuti) riesegue APM quando la
+            sessione è aperta.
+          </li>
         </ul>
       </Section>
 
-      <Section title="5 · Max Strategy v1.5.2" color="#f59e0b">
-        <p style={{ marginTop: 0 }}>Max non compra ciò che è semplicemente sceso: cerca arresto del ribasso, accumulazione e conferma.</p>
-        <Cards items={[
-          { title: 'Weekly', color: '#8b5cf6', text: 'POC maestro, rounding, neck, trendline discendente e fase del ciclo. Qualifica il piano.' },
-          { title: 'Daily', color: '#3b82f6', text: 'Conferma breakout, volume, candela, trigger e prezzo massimo d’ingresso.' },
-          { title: '4H', color: '#06b6d4', text: 'Rifinisce breakout e retest. Se manca si usa il Daily.' },
-        ]} />
-        <div style={{ marginTop: 12, background: '#111827', borderRadius: 8, padding: 12, fontFamily: 'monospace', fontSize: 11, lineHeight: 1.8 }}>
-          ARMED → TRIGGERED → CONFIRMED_4H / CONFIRMED_DAILY / WAIT_RETEST → INVALIDATED · EXPIRED (15 barre) · CLOSED (20 barre)<br />
-          Un piano per struttura, chiave stabile: ticker:fonte_trigger:data. Uno stato confermato non torna mai ARMED.
-        </div>
+      <Section title="2 · Architettura a pipeline (come gira davvero)" color="#3b82f6">
+        <p style={{ marginTop: 0 }}>
+          Il cuore è l’<code>Orchestrator</code>. Una run completa (<code>run_auto_trader</code> →
+          <code>Orchestrator.run</code>) esegue in sequenza:
+        </p>
+        <ol style={{ margin: '0 0 12px 18px' }}>
+          <li>
+            <strong>Alpaca snapshot</strong> — equity, cash, buying power, posizioni aperte. Se Alpaca
+            non risponde, la pipeline si interrompe.
+          </li>
+          <li>
+            <strong>MacroAnalyst</strong> — costruisce il <em>market context</em>: regime di mercato,
+            confidence, exposure multiplier, breadth, volatilità, leadership, rotazione, settori focus/avoid,
+            crash radar e segnali di bottom settoriale.
+          </li>
+          <li>
+            <strong>AlphaStrategist</strong> — scorpora candidati long e segnali di uscita dai dati
+            pre-analizzati in MongoDB (indicatori, setup score, confluence, Max Strategy, trend).
+            Assegna un <em>channel</em> (es. ALPHA / MAX / TREND) ai candidati.
+          </li>
+          <li>
+            <strong>RiskManager</strong> — unica porta di autorizzazione al capitale: loss limits,
+            max posizioni, max per settore, R/R minimo per canale, sizing notional, DPS, Kelly,
+            slot live MAX/TREND se abilitati, sleeve metalli. Produce approved / rejected trades.
+          </li>
+          <li>
+            <strong>APM (Adaptive Position Manager)</strong> — prima check urgenti (hard stop software),
+            poi gestione posizioni (scale-out, trailing / tighten). Può girare anche fuori dalla sola RTH
+            nel tick 23/5.
+          </li>
+          <li>
+            <strong>Executor</strong> — traduce gli approved in ordini Alpaca, cancella BUY entry stale,
+            riconcilia pending, protegge gli ordini SL/TP esistenti.
+          </li>
+          <li>
+            <strong>Desk Brief</strong> — a fine run genera (o riusa se contesto invariato) un testo
+            professionale di desk, lo salva e può inviarlo su Telegram con split automatico dei messaggi.
+          </li>
+        </ol>
         <p style={{ marginBottom: 0 }}>
-          <strong>Ingresso live</strong>: solo con prezzo tra trigger e prezzo massimo d’ingresso, piano qualificato e regime diverso da CRASH.
-          Gate attivi: Falling Knife, Mature Markup, nuovi minimi weekly, qualità dati, ticker stale o delistati.
+          Separatamente, il <strong>data pipeline</strong> (refresh stocks) aggiorna barre e feature
+          dell’universo in MongoDB. I metalli (GLD/SLV) sono agganciati allo stesso ciclo di refresh stocks.
+          Un lock evita due pipeline dati contemporanee.
         </p>
       </Section>
 
-      <Section title="6 · Risultati del backtest" color="#a78bfa">
-        <p style={{ marginTop: 0 }}>Configurazione: Core SPY 60% + Alpha + Trend (4 slot) + Max (4 slot, stop 8%) + Crash Deploy + DPS/Kelly.</p>
+      <Section title="3 · Gli agenti — mandati e confini" color="#22c55e">
+        <Cards
+          items={[
+            {
+              title: 'MacroAnalyst',
+              badge: 'LIVE',
+              color: '#22d3ee',
+              text: 'Non compra. Classifica regime (con isteresi), leadership di mercato, flow settoriale, crash radar. Espone exposure_multiplier usato a valle dal Risk.',
+            },
+            {
+              title: 'AlphaStrategist',
+              badge: 'LIVE',
+              color: '#3b82f6',
+              text: 'Seleziona candidati e sell signal. Integra setup tecnici, confluence, predizioni ML (se disponibili) e piani Max Strategy. Non dimensiona il rischio.',
+            },
+            {
+              title: 'RiskManager',
+              badge: 'RISK',
+              color: '#ef4444',
+              text: 'Unico autorizzatore di size. DPS (moltiplicatore da R/R, ML score, confluence), Kelly frazionato da storico trade, limiti perdita, settori, metalli 10%.',
+            },
+            {
+              title: 'APM',
+              badge: 'LIVE',
+              color: '#22c55e',
+              text: 'Gestione post-ingresso: trigger urgenti, scale-out a livelli, stop software. Loop dedicato positions-tick in sessione 23/5.',
+            },
+            {
+              title: 'Executor',
+              badge: 'LIVE',
+              color: '#f59e0b',
+              text: 'Esecuzione e igiene ordini: notional buy, cancel stale entry, reconcile pending, non tocca SL/TP aperti.',
+            },
+          ]}
+        />
+        <p style={{ marginTop: 12, marginBottom: 0 }}>
+          Gli agenti condividono stato via <strong>SharedBrain / MongoDB</strong> (regime, approved,
+          report). Ogni agente ha parametri persistenti e, dove implementato, un metodo <code>learn()</code>
+          che aggiorna soglie in base agli outcome (con limiti di variazione per ciclo).
+        </p>
+      </Section>
+
+      <Section title="4 · Canali di alpha (logiche distinte)" color="#f59e0b">
+        <Cards
+          items={[
+            {
+              title: 'ALPHA',
+              badge: 'LIVE',
+              color: '#3b82f6',
+              text: 'Canale principale di stock-picking su pullback / setup multi-fattore (confluence, RSI, struttura). Usa gli slot residuali dopo i limiti di portafoglio.',
+            },
+            {
+              title: 'MAX Strategy',
+              badge: 'SHADOW',
+              color: '#f59e0b',
+              text: 'Struttura multi-timeframe (weekly POC / volume profile, daily, 4H): piani ARMED→TRIGGERED→CONFIRMED. Risk shadow dimensiona WOULD_APPROVE/REDUCE/REJECT senza necessariamente eseguire. Live gated da flag max_live_enabled + slot dedicati.',
+            },
+            {
+              title: 'TREND',
+              badge: 'BACKTEST',
+              color: '#a78bfa',
+              text: 'Leadership / trend-following. Può produrre candidati con channel TREND; esecuzione live subordinata a trend_live_enabled e slot dedicati nel RiskManager.',
+            },
+            {
+              title: 'Crash radar / Deploy',
+              badge: 'LIVE',
+              color: '#ef4444',
+              text: 'Macro calcola crash radar e condizioni estreme. Il deploy aggressivo su beta (es. SPY a tranche) è un canale opzionale comandato da Settings — non è il path default di stock-picking.',
+            },
+            {
+              title: 'METALS (GLD/SLV)',
+              badge: 'NEW',
+              color: '#eab308',
+              text: 'ETF commodity nello stesso pipeline dati/analisi. Risk clamp: esposizione combinata ≤ 10% equity. Non è un canale macro discrezionale separato: è un vincolo di portafoglio.',
+            },
+          ]}
+        />
+        <p style={{ marginTop: 12, marginBottom: 0 }}>
+          <strong>Punto critico per un investitore</strong>: “canale presente nel codice” ≠ “sempre live”.
+          MAX e TREND hanno interruttori e slot; lo shadow Max scrive decisioni ipotetiche anche quando
+          l’esecuzione live è disattivata. I flag si gestiscono da Settings / parametri Risk.
+        </p>
+      </Section>
+
+      <Section title="5 · RiskManager — motore di capitale" color="#ef4444">
+        <p style={{ marginTop: 0 }}>Vincoli hard (possono azzerare o ridurre l’esposizione):</p>
+        <ul style={{ margin: '0 0 12px 18px' }}>
+          <li>Daily / weekly loss limit e drawdown (status allowed → caution → reduced → stopped).</li>
+          <li>Max posizioni aperte e max per settore.</li>
+          <li>R/R minimo (anche differenziabile per canale MAX/TREND).</li>
+          <li>Cash reserve minima e buying power disponibile.</li>
+          <li>Sleeve metalli GLD+SLV ≤ max_metals_pct (default 10%).</li>
+          <li>Slot live MAX/TREND se i rispettivi flag sono ON.</li>
+        </ul>
+        <p style={{ marginBottom: 0 }}>
+          <strong>Sizing</strong>: notional in USD. Il size base (% equity) viene moltiplicato per
+          <em>exposure di regime</em> × <em>modificatore loss</em> × <strong>DPS</strong> (funzione di
+          risk/reward, score ML, confluence) × <strong>Kelly frazionato</strong> (da storico sell con
+          pnl_pct, con soglia minima di trade; ridotto ulteriormente in regimi di volatilità HIGH/EXTREME).
+          Se stop troppo stretto o size sotto min_notional, il trade è rejected.
+        </p>
+      </Section>
+
+      <Section title="6 · Max Strategy (motore strutturale)" color="#f59e0b">
+        <p style={{ marginTop: 0 }}>
+          Implementata come servizio dedicato di market structure (volume profile / POC, VAH/VAL,
+          fasi weekly, trigger daily/4H). Non è un generico “buy the dip”.
+        </p>
+        <div
+          style={{
+            marginTop: 8,
+            background: '#111827',
+            borderRadius: 8,
+            padding: 12,
+            fontFamily: 'monospace',
+            fontSize: 11,
+            lineHeight: 1.8,
+            color: '#e2e8f0',
+          }}
+        >
+          ARMED → TRIGGERED → CONFIRMED_4H / CONFIRMED_DAILY / WAIT_RETEST → INVALIDATED · EXPIRED · CLOSED
+        </div>
+        <p style={{ marginBottom: 0, marginTop: 12 }}>
+          Il Risk costruisce uno <strong>shadow sizing</strong> (WOULD_APPROVE / WOULD_REDUCE / WOULD_REJECT)
+          con budget di rischio, tranche e rejection reasons (già open, settore pieno, regime CRASH, ecc.).
+          L’esecuzione live resta gated. Questo permette di misurare la qualità del segnale prima di
+          scalare il capitale sul canale.
+        </p>
+      </Section>
+
+      <Section title="7 · LLM — cosa fanno e cosa non fanno" color="#8b5cf6">
+        <p style={{ marginTop: 0 }}>
+          I modelli linguistici <strong>non inviano ordini</strong> e non sostituiscono il RiskManager.
+          Servono a reasoning testuale e al Desk Brief.
+        </p>
+        <ul style={{ margin: '0 0 12px 18px' }}>
+          <li>
+            <strong>Catena provider</strong> (ordine di fallback reale nel codice):
+            <em>Gemini → Groq → Cerebras</em>. Ogni provider ha una lista di modelli candidati;
+            se un modello risponde 404/model_not_found si passa al successivo. Rate-limit 429 marca
+            il provider esaurito per la giornata.
+          </li>
+          <li>
+            <strong>Desk Brief</strong>: testo continuo 160–220 parole, italiano, stile portfolio manager.
+            Generato a fine pipeline; se tutti i provider falliscono viene usato un
+            <em>template strutturato di fallback</em> (mai UI vuota). Invio Telegram con split messaggi.
+          </li>
+          <li>
+            Cache / cooldown per ridurre costo e duplicati; fingerprint di contesto per evitare
+            rigenerazioni inutili se il mercato non è cambiato.
+          </li>
+        </ul>
+        <p style={{ marginBottom: 0 }}>
+          Limite onesto: su hosting con spin-down il budget tracker in-memory si azzera al cold start.
+          La qualità del brief dipende dalla quota API disponibile quel giorno.
+        </p>
+      </Section>
+
+      <Section title="8 · Dati, ML e learning" color="#38bdf8">
+        <ul style={{ margin: '0 0 0 18px' }}>
+          <li>
+            <strong>Feature store</strong>: MongoDB (`assets`, barre, stato agenti, trade history,
+            pending orders, agent_state).
+          </li>
+          <li>
+            <strong>ML</strong>: endpoint di predizione setup e trend (modelli versionati / promote /
+            rollback nel backend). Le score, quando presenti, entrano nel DPS e nel ranking Alpha —
+            non sono un ordine automatico standalone.
+          </li>
+          <li>
+            <strong>Learning Machine</strong>: `learn()` sugli agenti aggiorna parametri da outcome
+            reali (es. confluence minima, comportamento uscite APM), con vincoli di variazione per ciclo
+            e history per audit/rollback. Non riscrive la strategia da zero a ogni run.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="9 · Risultati di backtest interni (non auditati)" color="#a78bfa">
+        <p style={{ marginTop: 0 }}>
+          Numeri prodotti dal Backtest Lab interno del sistema. Non sono una performance live auditata.
+          Config di riferimento usata nei test: mix multi-canale vs buy&hold SPY.
+        </p>
         <Table
-          head={['Periodo', 'SwingLab', 'SPY', 'Alpha', 'Sharpe (SPY)', 'Max DD (SPY)']}
+          head={['Periodo', 'SwingLab', 'SPY', 'Alpha vs SPY', 'Sharpe (SPY)', 'Max DD (SPY)']}
           rows={[
-            ['750 giorni', '+85,5%', '+79,5%', '+6,0', '1,59 (1,40)', '16,8% (19,0%)'],
-            ['360 giorni', '+42,6%', '+39,7%', '+2,9', '2,24 (1,97)', '6,6% (9,1%)'],
-            ['180 giorni', '+20,4%', '+15,1%', '+5,3', '2,24 (1,59)', '5,5% (9,1%)'],
+            ['750 giorni', '+85,5%', '+79,5%', '+6,0 pt', '1,59 (1,40)', '16,8% (19,0%)'],
+            ['360 giorni', '+42,6%', '+39,7%', '+2,9 pt', '2,24 (1,97)', '6,6% (9,1%)'],
+            ['180 giorni', '+20,4%', '+15,1%', '+5,3 pt', '2,24 (1,59)', '5,5% (9,1%)'],
           ]}
         />
         <p style={{ marginBottom: 0, color: '#94a3b8', fontSize: 11.5 }}>
-          Limiti: parametri scelti sugli stessi dati, costi di transazione esclusi, Max solo su daily, universo attuale (survivorship bias),
-          209 titoli su 300 con storico completo. Il risultato richiede i tre canali insieme: Max da solo non batte SPY.
+          Limiti metodologici dichiarati: parametri ottimizzati sugli stessi dati possibili,
+          costi di transazione non modellati in modo completo, survivorship bias sull’universo,
+          storico incompleto su parte dei ticker. Un singolo canale isolato non replica il risultato
+          del mix. Qualsiasi due diligence deve trattare questi numeri come <em>ipotesi di lavoro</em>,
+          non come guarantee.
         </p>
       </Section>
 
-      <Section title="7 · Backtest Lab" color="#8b5cf6">
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          <li>Gira in background: puoi cambiare pagina, il risultato resta disponibile. Un solo backtest alla volta.</li>
-          <li><strong>Usa parametri live dal database</strong>: prende max posizioni, size e confluence reali. Tienilo sempre attivo.</li>
-          <li>Max Strategy richiede la <strong>scansione storica</strong> completata (riquadro arancione).</li>
-          <li>Metriche per posizione completa, canali separati ALPHA / TREND / MAX, confronto di rischio con SPY.</li>
+      <Section title="10 · Cosa un investitore esperto deve mettere in discussione" color="#f97316">
+        <ul style={{ margin: '0 0 0 18px' }}>
+          <li>Paper ≠ live: slippage, reject, liquidità e psicologia operativa cambiano fuori dal paper.</li>
+          <li>Dipendenza da quote LLM di terze parti per il solo layer narrativo (non per l’ordine).</li>
+          <li>Hosting (Render) e job ibridi (cron dati + loop in-process): robustezza operativa da monitorare.</li>
+          <li>MAX/TREND live sono potenti ma vanno scalati solo con evidenza shadow + slot limitati.</li>
+          <li>Assenza di audit esterno indipendente su PnL e su qualità del backtest.</li>
+          <li>Concentrazione operativa: un solo account Alpaca, un solo operatore di sistema.</li>
         </ul>
       </Section>
 
-      <Section title="8 · Regole operative" color="#ef4444">
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          <li>Il Learning Loop è <strong>abilitato e corretto</strong> (aggregazione per posizione). Puoi chiamare <code>/api/agents/learn</code>.</li>
-          <li>I parametri si muovono al massimo del 25% per ciclo: non aspettarti stravolgimenti da un solo run.</li>
-          <li>Non giudicare Max nelle prime 2-4 settimane e non cambiarne i parametri a caso.</li>
-          <li>Accendi un canale alla volta e solo da Settings.</li>
-          <li>La pagina Salute mostra lo stato del sistema e il Crash Risk; non contiene comandi.</li>
-          <li>Il Desk Brief dipende dai provider LLM: se la quota è esaurita resta la lettura macro di fallback.</li>
-        </ul>
+      <Section title="11 · Stato onesto delle componenti" color="#64748b">
+        <Table
+          head={['Componente', 'Stato', 'Nota']}
+          rows={[
+            ['Pipeline Macro→Alpha→Risk→APM→Executor', 'LIVE', 'Path principale di produzione'],
+            ['Positions tick 23/5 (APM)', 'LIVE', 'Se INTERNAL_SCHEDULER abilitato'],
+            ['Desk Brief + Telegram', 'LIVE', 'LLM multi-provider + fallback strutturato'],
+            ['Risk DPS + Kelly + metalli 10%', 'LIVE', 'Gate di capitale'],
+            ['Max Strategy structure engine', 'LIVE', 'Calcolo piani e shadow'],
+            ['Max Strategy esecuzione live', 'GATED', 'Dipende da max_live_enabled / slot'],
+            ['Trend Leadership live', 'GATED', 'Dipende da trend_live_enabled / slot'],
+            ['Universo ~300 equity + GLD/SLV', 'LIVE', 'Refresh con pipeline stocks'],
+            ['Backtest Lab', 'INTERNAL', 'Ricerca e regressione, non marketing'],
+            ['Capitale reale di terzi', 'NO', 'Fuori perimetro attuale'],
+          ]}
+        />
       </Section>
 
-      <Section title="9 · Roadmap" color="#f97316">
-        <ol style={{ margin: 0, paddingLeft: 18 }}>
-          <li>Max live in osservazione continua.</li>
-          <li>Trend Leadership live con interruttore.</li>
-          <li>Core SPY 60% live.</li>
-          <li>Confronto settimanale live / backtest / SPY.</li>
-          <li>Estendere il learning anche alle soglie di Max Strategy.</li>
-          <li>Dashboard parametri: grafico evoluzione min_confluence / soglie APM.</li>
-          <li>GLD e SLV nell’universo, poi canale BTC con filtro TOTAL e dominance.</li>
-        </ol>
+      <Section title="12 · Sintesi in una frase" color="#a78bfa">
+        <p style={{ margin: 0 }}>
+          SwingLab è un <strong>sistema software di swing trading multi-agente</strong> che unisce
+          contesto macro quantitativo, stock-picking multi-canale, un risk engine con sizing adattivo
+          (DPS×Kelly×regime), gestione posizioni 23/5 e un layer LLM solo narrativo — oggi in produzione
+          su Alpaca paper, con limiti di rischio espliciti e con parti strutturali (Max/Trend live)
+          deliberatamente gated finché lo shadow non giustifica più capitale.
+        </p>
       </Section>
     </div>
   );
