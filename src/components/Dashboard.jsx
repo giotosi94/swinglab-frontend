@@ -6,6 +6,8 @@ import {
   fetchMaxStrategyValidation,
   fetchAgentParams,
   runProfessionalReport,
+  fetchMarketBrief,
+  runMarketBrief,
 } from '../utils/api';
 
 const C = {
@@ -161,17 +163,21 @@ export default function Dashboard({
   const [learnStrip, setLearnStrip] = useState(null);
   const [briefBusy, setBriefBusy] = useState(false);
   const [briefMsg, setBriefMsg] = useState(null);
+  const [marketBrief, setMarketBrief] = useState(null);
+  const [mbBusy, setMbBusy] = useState(false);
+  const [mbMsg, setMbMsg] = useState(null);
 
   useEffect(() => {
     let alive = true;
 
     async function load() {
-      const [context, shadow, valid, aParams, pParams] = await Promise.all([
+      const [context, shadow, valid, aParams, pParams, mb] = await Promise.all([
         fetchMarketContext(),
         fetchMaxStrategyShadow(),
         fetchMaxStrategyValidation(200),
         fetchAgentParams('alpha_strategist'),
         fetchAgentParams('adaptive_position_manager'),
+        fetchMarketBrief(),
       ]);
       if (!alive) return;
       if (context && context.available) setCtx(context);
@@ -186,6 +192,7 @@ export default function Dashboard({
         alphaVer: ap.param_version,
         apmVer: pp.param_version,
       });
+      if (mb) setMarketBrief(mb);
     }
 
     load();
@@ -220,6 +227,30 @@ export default function Dashboard({
       setBriefMsg(String(e?.message || e));
     } finally {
       setBriefBusy(false);
+    }
+  }
+
+  async function handleRegenerateMarketBrief() {
+    setMbBusy(true);
+    setMbMsg(null);
+    try {
+      const res = await runMarketBrief(true);
+      if (!res) {
+        setMbMsg('Richiesta fallita');
+      } else if (res.status === 'generated' || res.text) {
+        setMbMsg(res.status === 'cached' ? 'Già aggiornato' : 'Market Brief aggiornato');
+        setMarketBrief(res);
+      } else if (res.status === 'error') {
+        setMbMsg(res.error || 'Errore');
+      } else {
+        setMbMsg('Risposta ricevuta');
+        const fresh = await fetchMarketBrief();
+        if (fresh) setMarketBrief(fresh);
+      }
+    } catch (e) {
+      setMbMsg(String(e?.message || e));
+    } finally {
+      setMbBusy(false);
     }
   }
 
@@ -431,6 +462,62 @@ export default function Dashboard({
         ) : (
           <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
             Nessun brief salvato. Premi «Rigenera brief» oppure aspetta il prossimo run della pipeline.
+          </div>
+        )}
+      </Card>
+
+      <Card
+        style={{
+          marginBottom: 14,
+          borderLeft: `3px solid ${marketBrief?.text ? C.blue : C.muted}`,
+          background: marketBrief?.text
+            ? 'linear-gradient(145deg, rgba(56,189,248,.08) 0%, #0b1220 55%)'
+            : undefined,
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ fontSize: 9, color: C.muted, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>
+              Market Brief
+            </div>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.text }}>Indici · Mag 7 · Settori</h3>
+            <div style={{ fontSize: 9, color: '#475569', marginTop: 4 }}>
+              {marketBrief?.source ? marketBrief.source.toUpperCase() : 'IN ATTESA'}
+              {marketBrief?.created_at ? ` · ${new Date(marketBrief.created_at).toLocaleString('it-IT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}` : ''}
+            </div>
+          </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleRegenerateMarketBrief();
+            }}
+            disabled={mbBusy}
+            style={{
+              background: mbBusy ? C.panel2 : 'rgba(56,189,248,.18)',
+              color: C.text,
+              border: `1px solid ${C.blue}66`,
+              borderRadius: 8,
+              padding: '8px 12px',
+              cursor: mbBusy ? 'wait' : 'pointer',
+              fontWeight: 700,
+              fontSize: 11,
+            }}
+          >
+            {mbBusy ? 'Genero…' : 'Rigenera Market Brief'}
+          </button>
+        </div>
+
+        {mbMsg && (
+          <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>{mbMsg}</div>
+        )}
+
+        {marketBrief?.text ? (
+          <div style={{ fontSize: 13.5, color: '#e2e8f0', lineHeight: 1.85, whiteSpace: 'pre-wrap', fontWeight: 450 }}>
+            {marketBrief.text}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+            Nessun Market Brief salvato. Premi «Rigenera Market Brief» oppure aspetta il prossimo run della pipeline.
           </div>
         )}
       </Card>

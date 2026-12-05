@@ -73,6 +73,9 @@ export const fetchAgentParamHistory = (name, limit = 12) =>
 export const fetchAgentPerformance = (name, limit = 8) =>
   get(`/api/agents/${name}/performance?limit=${limit}`);
 export const runProfessionalReport = () => post('/api/agents/professional-report');
+export const fetchMarketBrief = () => get('/api/agents/market-brief');
+export const runMarketBrief = (force = false) =>
+  post(`/api/agents/market-brief${force ? '?force=true' : ''}`);
 export const fetchAgentGuardrail = (name) => get(`/api/agents/${name}/guardrail`);
 export const runAgentRollback = (name) => post(`/api/agents/${name}/rollback`);
 
