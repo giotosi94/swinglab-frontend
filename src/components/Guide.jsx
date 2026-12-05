@@ -1,23 +1,35 @@
 import React, { useState } from 'react';
 
+/* SwingLab Guide v5.2 — visual system map with SVG connectors */
+
 const C = {
-  card: '#0c1220', card2: '#111827', border: '#1e293b', text: '#e2e8f0',
-  muted: '#94a3b8', dim: '#64748b', cyan: '#22d3ee', blue: '#3b82f6',
-  green: '#22c55e', amber: '#f59e0b', red: '#ef4444', purple: '#a78bfa',
-  pink: '#ec4899', gold: '#eab308',
+  card: '#0b1220',
+  card2: '#0f172a',
+  border: '#1e293b',
+  text: '#f1f5f9',
+  muted: '#94a3b8',
+  dim: '#64748b',
+  cyan: '#22d3ee',
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a78bfa',
+  pink: '#ec4899',
+  gold: '#eab308',
 };
 
-const badgeColors = {
+const badgeColor = {
   LIVE: C.green, SHADOW: C.amber, GATED: C.purple, BACKTEST: '#818cf8',
   RISK: C.red, NEW: C.cyan, OFF: C.dim,
 };
 
 function Badge({ kind }) {
-  const color = badgeColors[kind] || C.dim;
+  const color = badgeColor[kind] || C.dim;
   return (
     <span style={{
-      fontSize: 9, fontWeight: 800, letterSpacing: 0.5, padding: '2px 8px',
-      borderRadius: 999, color, background: `${color}18`, border: `1px solid ${color}44`,
+      fontSize: 9, fontWeight: 800, letterSpacing: 0.4, padding: '2px 8px',
+      borderRadius: 999, color, background: `${color}20`, border: `1px solid ${color}55`,
     }}>{kind}</span>
   );
 }
@@ -36,267 +48,301 @@ function Section({ title, subtitle, color = C.blue, children, defaultOpen = true
   const [open, setOpen] = useState(defaultOpen);
   return (
     <section style={{
-      background: C.card, border: `1px solid ${C.border}`, borderRadius: 16,
+      background: C.card, border: `1px solid ${C.border}`, borderRadius: 18,
       marginBottom: 16, overflow: 'hidden',
+      boxShadow: '0 0 0 1px rgba(255,255,255,0.02), 0 12px 40px rgba(0,0,0,0.25)',
     }}>
       <button type="button" onClick={() => setOpen((v) => !v)} style={{
         width: '100%', textAlign: 'left', background: 'transparent', border: 'none',
         cursor: 'pointer', padding: '16px 18px', display: 'flex', alignItems: 'center',
         gap: 12, borderBottom: open ? `1px solid ${C.border}` : 'none',
       }}>
-        <div style={{ width: 4, height: 28, borderRadius: 4, background: color, flexShrink: 0 }} />
+        <div style={{
+          width: 10, height: 10, borderRadius: 99, background: color,
+          boxShadow: `0 0 12px ${color}`, flexShrink: 0,
+        }} />
         <div style={{ flex: 1 }}>
           <div style={{ color: C.text, fontWeight: 800, fontSize: 15 }}>{title}</div>
           {subtitle && <div style={{ color: C.muted, fontSize: 11.5, marginTop: 2 }}>{subtitle}</div>}
         </div>
-        <span style={{ color: C.dim, fontSize: 12 }}>{open ? '▼' : '▶'}</span>
+        <span style={{ color: C.dim, fontSize: 11 }}>{open ? 'chiudi' : 'apri'}</span>
       </button>
-      {open && (
-        <div style={{ padding: '16px 18px 20px', color: C.muted, fontSize: 12.5, lineHeight: 1.75 }}>
-          {children}
-        </div>
-      )}
+      {open && <div style={{ padding: '8px 16px 20px' }}>{children}</div>}
     </section>
   );
 }
 
-/** Vertical pipeline step — reads well on mobile */
-function VStep({ n, title, detail, color, badge }) {
+/* ─── SVG vertical connector pipeline ─── */
+function PipelineDiagram() {
+  const steps = [
+    { label: 'Alpaca', sub: 'equity · positions', color: C.cyan, badge: 'LIVE' },
+    { label: 'Macro', sub: 'regime · exposure', color: C.blue, badge: 'LIVE' },
+    { label: 'Alpha', sub: 'confluence · channels', color: C.green, badge: 'LIVE' },
+    { label: 'Risk', sub: 'DPS · Kelly · limits', color: C.red, badge: 'RISK' },
+    { label: 'APM', sub: 'stops · scale-out', color: C.amber, badge: 'LIVE' },
+    { label: 'Executor', sub: 'orders · reconcile', color: C.pink, badge: 'LIVE' },
+    { label: 'Desk Brief', sub: 'LLM · Telegram', color: C.purple, badge: 'LIVE' },
+  ];
+  const h = 72;
+  const totalH = steps.length * h + 20;
+  const cx = 28;
+
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 36, flexShrink: 0 }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: 999, background: `${color}22`,
-          border: `2px solid ${color}`, color, fontWeight: 900, fontSize: 12,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>{n}</div>
-        <div style={{ flex: 1, width: 2, background: `${color}44`, minHeight: 12, marginTop: 4 }} />
+    <div style={{ position: 'relative', paddingLeft: 4 }}>
+      <svg width="56" height={totalH} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <defs>
+          <linearGradient id="pipeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={C.cyan} />
+            <stop offset="50%" stopColor={C.blue} />
+            <stop offset="100%" stopColor={C.purple} />
+          </linearGradient>
+        </defs>
+        <line x1={cx} y1={24} x2={cx} y2={totalH - 40} stroke="url(#pipeGrad)" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+        {steps.map((_, i) => (
+          <circle key={i} cx={cx} cy={28 + i * h} r="7" fill={steps[i].color} stroke="#0b1220" strokeWidth="3">
+            <title>{steps[i].label}</title>
+          </circle>
+        ))}
+      </svg>
+      <div style={{ marginLeft: 52 }}>
+        {steps.map((s) => (
+          <div key={s.label} style={{
+            height: h - 8, marginBottom: 8, background: C.card2,
+            border: `1px solid ${C.border}`, borderRadius: 14,
+            padding: '12px 14px', display: 'flex', alignItems: 'center',
+            justifyContent: 'space-between', gap: 10,
+            boxShadow: `inset 3px 0 0 ${s.color}`,
+          }}>
+            <div>
+              <div style={{ color: s.color, fontWeight: 800, fontSize: 14 }}>{s.label}</div>
+              <div style={{ color: C.muted, fontSize: 11.5, marginTop: 2 }}>{s.sub}</div>
+            </div>
+            <Badge kind={s.badge} />
+          </div>
+        ))}
       </div>
-      <div style={{
-        flex: 1, background: C.card2, border: `1px solid ${C.border}`, borderLeft: `3px solid ${color}`,
-        borderRadius: 12, padding: '12px 14px', marginBottom: 10,
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-          <span style={{ color, fontWeight: 800, fontSize: 13 }}>{title}</span>
-          {badge && <Badge kind={badge} />}
+    </div>
+  );
+}
+
+/* ─── Architecture cards with SVG arrows ─── */
+function StackDiagram() {
+  const layers = [
+    { title: 'Frontend', color: C.cyan, items: ['React · Vercel', 'Dashboard · Stocks · Agents', 'Guide · Settings'] },
+    { title: 'API Backend', color: C.blue, items: ['FastAPI · Render', 'Orchestrator', '5 agents'] },
+    { title: 'State + Broker', color: C.green, items: ['MongoDB features', 'Alpaca Paper', '23/5 sessions'] },
+    { title: 'Intelligence', color: C.purple, items: ['Gemini → Groq → Cerebras', 'ML setup/trend', 'Telegram'] },
+  ];
+  return (
+    <div>
+      {layers.map((L, i) => (
+        <div key={L.title}>
+          <div style={{
+            background: `linear-gradient(135deg, ${L.color}18, ${C.card2})`,
+            border: `1px solid ${L.color}44`, borderRadius: 16, padding: 14,
+            boxShadow: `0 0 24px ${L.color}12`,
+          }}>
+            <div style={{ color: L.color, fontWeight: 900, fontSize: 13, marginBottom: 8 }}>{L.title}</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {L.items.map((x) => <Pill key={x} color={L.color}>{x}</Pill>)}
+            </div>
+          </div>
+          {i < layers.length - 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '2px 0' }}>
+              <svg width="24" height="28" viewBox="0 0 24 28">
+                <path d="M12 2 L12 20" stroke={L.color} strokeWidth="2" opacity="0.6" />
+                <path d="M6 16 L12 24 L18 16" fill="none" stroke={L.color} strokeWidth="2" strokeLinejoin="round" opacity="0.8" />
+              </svg>
+            </div>
+          )}
         </div>
-        <div style={{ marginTop: 6, fontSize: 12, color: C.muted, lineHeight: 1.55 }}>{detail}</div>
+      ))}
+    </div>
+  );
+}
+
+/* ─── Risk decision graph ─── */
+function RiskDiagram() {
+  const rejects = [
+    'Loss limit stopped',
+    'Already open',
+    'Max positions',
+    'Sector full',
+    'No channel slot',
+    'R/R too low',
+    'Size < min notional',
+    'Metals sleeve full',
+    'No cash',
+  ];
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{
+        background: `linear-gradient(135deg, ${C.green}22, ${C.card2})`,
+        border: `1px solid ${C.green}55`, borderRadius: 16, padding: 14, textAlign: 'center',
+      }}>
+        <div style={{ color: C.green, fontWeight: 900, fontSize: 13 }}>CANDIDATO</div>
+        <div style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>da Alpha / Max / Trend</div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <svg width="20" height="24" viewBox="0 0 20 24">
+          <path d="M10 0 L10 16" stroke={C.dim} strokeWidth="2" />
+          <path d="M4 12 L10 20 L16 12" fill="none" stroke={C.dim} strokeWidth="2" />
+        </svg>
+      </div>
+
+      <div style={{
+        background: C.card2, border: `1px solid ${C.red}44`, borderRadius: 16, padding: 14,
+      }}>
+        <div style={{ color: C.red, fontWeight: 900, fontSize: 12, marginBottom: 10, textAlign: 'center' }}>
+          RISK GATE — reject se
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+          {rejects.map((r) => (
+            <span key={r} style={{
+              fontSize: 10.5, fontWeight: 600, color: C.red, background: `${C.red}14`,
+              border: `1px solid ${C.red}33`, borderRadius: 8, padding: '5px 9px',
+            }}>{r}</span>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <svg width="20" height="24" viewBox="0 0 20 24">
+          <path d="M10 0 L10 16" stroke={C.green} strokeWidth="2" />
+          <path d="M4 12 L10 20 L16 12" fill="none" stroke={C.green} strokeWidth="2" />
+        </svg>
+      </div>
+
+      <div style={{
+        background: `linear-gradient(135deg, ${C.green}18, ${C.card2})`,
+        border: `1px solid ${C.green}55`, borderRadius: 16, padding: 14, textAlign: 'center',
+        boxShadow: `0 0 30px ${C.green}15`,
+      }}>
+        <div style={{ color: C.green, fontWeight: 900, fontSize: 13 }}>APPROVED → EXECUTOR</div>
+        <div style={{ color: C.muted, fontSize: 11, marginTop: 6, fontFamily: 'ui-monospace, monospace' }}>
+          size ≈ equity × % × regime × loss × DPS × Kelly
+        </div>
       </div>
     </div>
   );
 }
 
-function Layer({ title, items, color }) {
+/* ─── Alpha factor visual bars ─── */
+function FactorBar({ name, max, pct, rule }) {
   return (
-    <div style={{
-      background: C.card2, border: `1px solid ${color}55`, borderRadius: 12,
-      padding: 12, marginBottom: 8, borderLeft: `4px solid ${color}`,
-    }}>
-      <div style={{ color, fontWeight: 800, fontSize: 12, marginBottom: 6 }}>{title}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-        {items.map((x) => <Pill key={x} color={color}>{x}</Pill>)}
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+        <span style={{ color: C.text, fontWeight: 700, fontSize: 12 }}>{name}</span>
+        <span style={{ color: C.amber, fontFamily: 'ui-monospace, monospace', fontSize: 11 }}>{max}</span>
       </div>
-    </div>
-  );
-}
-
-function FactorRow({ name, max, rule }) {
-  return (
-    <div style={{
-      display: 'grid', gridTemplateColumns: '88px 44px 1fr', gap: 8,
-      padding: '8px 0', borderBottom: `1px solid ${C.border}`, alignItems: 'start',
-    }}>
-      <div style={{ color: C.cyan, fontWeight: 700, fontSize: 12 }}>{name}</div>
-      <div style={{ color: C.amber, fontFamily: 'monospace', fontSize: 11 }}>{max}</div>
-      <div style={{ color: C.muted, fontSize: 11.5, lineHeight: 1.45 }}>{rule}</div>
+      <div style={{ height: 6, background: '#1e293b', borderRadius: 99, overflow: 'hidden', marginBottom: 4 }}>
+        <div style={{
+          width: `${pct}%`, height: '100%', borderRadius: 99,
+          background: `linear-gradient(90deg, ${C.cyan}, ${C.blue})`,
+        }} />
+      </div>
+      <div style={{ color: C.muted, fontSize: 11, lineHeight: 1.45 }}>{rule}</div>
     </div>
   );
 }
 
 export default function Guide() {
   return (
-    <div style={{ maxWidth: 920, margin: '0 auto', paddingBottom: 24 }}>
+    <div style={{ maxWidth: 880, margin: '0 auto', paddingBottom: 32 }}>
       {/* HERO */}
       <div style={{
-        background: 'linear-gradient(145deg,#0f172a 0%,#1e1b4b 50%,#0c1220 100%)',
-        border: '1px solid #4c1d95', borderRadius: 20, padding: 22, marginBottom: 14,
+        position: 'relative', overflow: 'hidden',
+        background: 'linear-gradient(145deg, #0f172a 0%, #1e1b4b 42%, #0b1220 100%)',
+        border: '1px solid #6d28d9', borderRadius: 22, padding: 24, marginBottom: 16,
       }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1 }}>SWINGLAB GUIDE v5.1</div>
-          <Badge kind="LIVE" />
+        <div style={{
+          position: 'absolute', width: 200, height: 200, borderRadius: '50%',
+          background: 'radial-gradient(circle, #7c3aed40, transparent 70%)',
+          right: -50, top: -60, pointerEvents: 'none',
+        }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1.2 }}>SWINGLAB GUIDE v5.2</div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <Badge kind="LIVE" /><Badge kind="RISK" />
+          </div>
         </div>
-        <h1 style={{ margin: '10px 0 8px', color: C.text, fontSize: 24, lineHeight: 1.25 }}>
-          Come lavora il sistema — mappa completa
+        <h1 style={{ margin: '12px 0 8px', color: C.text, fontSize: 26, lineHeight: 1.2 }}>
+          Mappa del sistema
         </h1>
-        <p style={{ margin: 0, color: C.muted, lineHeight: 1.7, fontSize: 13 }}>
-          Solo fatti dal codice di produzione. Paper Alpaca. Nessun pitch: architettura, indicatori,
-          rischio, limiti. Se non vedi <strong style={{ color: C.cyan }}>GUIDE v5.1</strong> in alto,
-          fai hard refresh (cache).
+        <p style={{ margin: 0, color: C.muted, lineHeight: 1.7, fontSize: 13, maxWidth: 640 }}>
+          Diagrammi operativi dal codice di produzione. Paper Alpaca.
+          Se non leggi <strong style={{ color: C.cyan }}>v5.2</strong> → hard refresh.
         </p>
       </div>
 
-      {/* ═══════ DIAGRAM 1: STACK ═══════ */}
-      <Section title="Diagramma A · Stack applicativo" subtitle="Dall’UI al broker" color={C.cyan} defaultOpen>
-        <Layer color={C.cyan} title="1 · Frontend (Vercel)" items={['React', 'Dashboard', 'Stocks', 'Agents', 'Alpaca', 'Settings', 'Guide']} />
-        <div style={{ textAlign: 'center', color: C.dim, fontSize: 18, margin: '2px 0 6px' }}>↓ HTTPS API</div>
-        <Layer color={C.blue} title="2 · Backend (Render · FastAPI)" items={['Orchestrator', 'Macro', 'Alpha', 'Risk', 'APM', 'Executor', 'LLM service']} />
-        <div style={{ textAlign: 'center', color: C.dim, fontSize: 18, margin: '2px 0 6px' }}>↓</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <Layer color={C.green} title="3a · Stato" items={['MongoDB', 'assets', 'bars', 'trades', 'agent_state']} />
-          <Layer color={C.amber} title="3b · Broker" items={['Alpaca Paper', 'notional', 'positions', '23/5']} />
+      <Section title="Diagramma pipeline" subtitle="Una run completa dell’Orchestrator" color={C.cyan} defaultOpen>
+        <div style={{ color: C.muted, fontSize: 12.5, lineHeight: 1.65, marginBottom: 12, paddingTop: 4 }}>
+          Ogni ciclo di trading passa da questi nodi in sequenza. Il Risk è l’unico che autorizza size sul capitale.
         </div>
-        <div style={{ textAlign: 'center', color: C.dim, fontSize: 18, margin: '2px 0 6px' }}>↓</div>
-        <Layer color={C.purple} title="4 · Intelligence esterna" items={['Gemini', 'Groq', 'Cerebras', 'ML models', 'Telegram']} />
+        <PipelineDiagram />
       </Section>
 
-      {/* ═══════ DIAGRAM 2: PIPELINE ═══════ */}
-      <Section title="Diagramma B · Pipeline di una run" subtitle="Orchestrator.run — ordine reale" color={C.blue} defaultOpen>
-        <VStep n="1" color={C.cyan} badge="LIVE" title="Alpaca snapshot"
-          detail="Equity, cash, buying power, posizioni. Se Alpaca non risponde → stop pipeline." />
-        <VStep n="2" color={C.blue} badge="LIVE" title="MacroAnalyst"
-          detail="Regime, confidence, exposure_multiplier, breadth, leadership, rotazione, crash radar, focus/avoid sectors." />
-        <VStep n="3" color={C.green} badge="LIVE" title="AlphaStrategist"
-          detail="Confluence multi-fattore, candidati long, sell signals, channel ALPHA/MAX/TREND, integrazione ML e Max shadow." />
-        <VStep n="4" color={C.red} badge="RISK" title="RiskManager"
-          detail="Unica porta sul capitale: loss limits, settori, R/R, DPS × Kelly × regime, slot canali, metals ≤10%, notional size." />
-        <VStep n="5" color={C.amber} badge="LIVE" title="APM"
-          detail="Trigger urgenti (hard SL software) + gestione posizioni (scale-out / trailing)." />
-        <VStep n="6" color={C.pink} badge="LIVE" title="Executor"
-          detail="Ordini notional su Alpaca, cancel BUY stale, reconcile pending, non tocca SL/TP aperti." />
-        <VStep n="7" color={C.purple} badge="LIVE" title="Desk Brief"
-          detail="Testo PM 160–220 parole via LLM (Gemini→Groq→Cerebras) o fallback strutturato + Telegram." />
-        <p style={{ margin: '8px 0 0', fontSize: 11.5 }}>
-          In parallelo: <strong style={{ color: C.text }}>data refresh</strong> aggiorna ~300 ticker + GLD/SLV.
-          Loop <strong style={{ color: C.text }}>positions-tick ~15 min</strong> riesegue APM in sessione 23/5.
-        </p>
-      </Section>
-
-      {/* ═══════ DIAGRAM 3: RISK TREE ═══════ */}
-      <Section title="Diagramma C · Albero decisionale Risk" subtitle="Perché un trade passa o muore" color={C.red} defaultOpen>
-        <div style={{
-          background: C.card2, borderRadius: 12, border: `1px solid ${C.border}`,
-          padding: 14, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-          fontSize: 11, lineHeight: 1.7, color: C.text, overflowX: 'auto',
-        }}>
-{`Candidato Alpha/Max/Trend
-        │
-        ├─ Loss status = stopped? ─────────────── REJECT (mercato chiuso al rischio)
-        ├─ Già in portafoglio? ────────────────── REJECT
-        ├─ Max posizioni raggiunto? ───────────── REJECT
-        ├─ Settore pieno? ─────────────────────── REJECT
-        ├─ Channel MAX/TREND senza slot live? ─── REJECT
-        ├─ R/R < minimo canale? ───────────────── REJECT
-        ├─ Size (DPS×Kelly×regime) < min $? ───── REJECT
-        ├─ Metals e room GLD+SLV esaurito? ────── REJECT
-        ├─ Cash insufficiente? ────────────────── REJECT
-        │
-        └─ PASS → notional_usd approved → Executor`}
+      <Section title="Diagramma stack" subtitle="Come è strutturata l’app" color={C.blue} defaultOpen>
+        <div style={{ color: C.muted, fontSize: 12.5, lineHeight: 1.65, marginBottom: 12, paddingTop: 4 }}>
+          Quattro strati collegati: UI → API multi-agente → dati/broker → intelligence esterna.
         </div>
-        <div style={{
-          marginTop: 12, background: '#180f0f', border: `1px solid ${C.red}55`,
-          borderRadius: 10, padding: 12, fontFamily: 'ui-monospace, monospace',
-          fontSize: 11.5, color: C.text,
-        }}>
-          size ≈ equity × %base × exposure_regime × loss_mod × DPS × Kelly
-          poi min(cash, max position, metals room)
+        <StackDiagram />
+      </Section>
+
+      <Section title="Diagramma Risk gate" subtitle="Perché un trade passa o muore" color={C.red} defaultOpen>
+        <div style={{ color: C.muted, fontSize: 12.5, lineHeight: 1.65, marginBottom: 12, paddingTop: 4 }}>
+          Nessun ordine parte senza superare tutti i check. Metals clamp: GLD+SLV ≤ 10% equity.
         </div>
+        <RiskDiagram />
       </Section>
 
-      {/* WHAT IT IS */}
-      <Section title="1 · Perimetro reale" subtitle="Cosa stai valutando" color={C.gold}>
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          <li><strong style={{ color: C.text }}>Universo:</strong> ~300 equity USA su 11 settori. SPY/QQQ/IWM/RSP = riferimento macro, non stock-picking primario.</li>
-          <li><strong style={{ color: C.text }}>Metalli:</strong> GLD+SLV, esposizione combinata max 10% equity.</li>
-          <li><strong style={{ color: C.text }}>Broker:</strong> Alpaca paper, buy notional/fractional, stop anche software (APM).</li>
-          <li><strong style={{ color: C.text }}>Sessione:</strong> 23/5 America/New_York (RTH + extended + overnight, maintenance ~20–21 ET).</li>
-          <li><strong style={{ color: C.text }}>Non è:</strong> fondo regolamentato, track record auditato da terzi, gestione capitale terzi.</li>
-        </ul>
-      </Section>
-
-      {/* AGENTS */}
-      <Section title="2 · Agenti — mandati" color={C.green}>
-        {[{
-          n: 'MacroAnalyst', c: C.cyan, b: 'LIVE',
-          d: 'Regime (isteresi), leadership, crash radar, exposure_multiplier. Non ordina.',
-        }, {
-          n: 'AlphaStrategist', c: C.blue, b: 'LIVE',
-          d: 'Confluence, candidati, sells, channel. Non dimensiona capitale.',
-        }, {
-          n: 'RiskManager', c: C.red, b: 'RISK',
-          d: 'Unico autorizzatore size: limiti, DPS, Kelly, metalli, slot canali.',
-        }, {
-          n: 'APM', c: C.green, b: 'LIVE',
-          d: 'Post-ingresso: hard SL, scale-out, trailing. Tick 23/5.',
-        }, {
-          n: 'Executor', c: C.amber, b: 'LIVE',
-          d: 'Traduce approved in ordini Alpaca + igiene pending/stale.',
-        }].map((a) => (
-          <div key={a.n} style={{
-            background: C.card2, borderRadius: 10, borderLeft: `3px solid ${a.c}`,
-            padding: '10px 12px', marginBottom: 8, display: 'flex', justifyContent: 'space-between', gap: 8,
-          }}>
-            <div>
-              <div style={{ color: a.c, fontWeight: 800 }}>{a.n}</div>
-              <div style={{ fontSize: 12, marginTop: 2 }}>{a.d}</div>
-            </div>
-            <Badge kind={a.b} />
-          </div>
-        ))}
-      </Section>
-
-      {/* ALPHA INDICATORS */}
-      <Section title="3 · Alpha — indicatori e confluence" subtitle="Dal codice data_fetcher + AlphaStrategist" color={C.blue} defaultOpen>
-        <div style={{ color: C.text, fontWeight: 700, marginBottom: 6 }}>Feature calcolate</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 12 }}>
-          {['RSI', 'MACD hist', 'EMA10', 'EMA20', 'EMA50', 'Rel volume', 'POC', 'VAH/VAL', 'ATR', 'Patterns', 'Wyckoff', 'Accumulation', 'FVG', 'Weekly trend', 'POC shift'].map((x) => (
-            <Pill key={x} color={C.blue}>{x}</Pill>
+      <Section title="Alpha — indicatori & confluence" subtitle="Motore quantitativo di selezione" color={C.green} defaultOpen>
+        <div style={{ color: C.muted, fontSize: 12.5, lineHeight: 1.65, marginBottom: 12, paddingTop: 4 }}>
+          Feature calcolate sul data layer, poi score multi-fattore in AlphaStrategist.
+          Soglia tipica <code style={{ color: C.cyan }}>min_confluence ≈ 48</code>.
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 16 }}>
+          {['RSI', 'MACD', 'EMA10/20/50', 'Rel volume', 'POC', 'VAH/VAL', 'ATR', 'Patterns', 'Wyckoff', 'Accum', 'FVG', 'Weekly', 'POC shift', 'ML'].map((x) => (
+            <Pill key={x} color={C.green}>{x}</Pill>
           ))}
         </div>
-
-        <div style={{ color: C.text, fontWeight: 700, marginBottom: 6 }}>Setup score 0–100</div>
-        <p style={{ marginTop: 0 }}>
-          EMA alignment, RSI zone, MACD>0, relative volume, distanza POC, sector strength, pattern bonus.
-          Tipi: pullback_to_poc · breakout · ema_bounce · oversold_reversal · overbought_warning · neutral.
-        </p>
-
-        <div style={{ color: C.text, fontWeight: 700, margin: '12px 0 6px' }}>Fattori confluence (punti max)</div>
-        <div style={{ background: C.card2, borderRadius: 12, border: `1px solid ${C.border}`, padding: '4px 12px 8px' }}>
-          <FactorRow name="POC" max="+2.0" rule="Vicino al Point of Control del volume profile" />
-          <FactorRow name="Patterns" max="+2.0" rule="Candlestick bullish" />
-          <FactorRow name="RSI" max="+1.0" rule="Zona 40–60 (o 30–40 mezzo punto)" />
-          <FactorRow name="MACD" max="+1.0" rule="Istogramma positivo" />
-          <FactorRow name="EMA" max="+1.5" rule="price>EMA10>EMA20>EMA50 (o parziale)" />
-          <FactorRow name="Volume" max="+1.0" rule="Relative volume ≥ 1.5x" />
-          <FactorRow name="Sector" max="+1.5" rule="Rank settoriale top 3/5" />
-          <FactorRow name="Wyckoff" max="+2.0" rule="Spring / bullish (negativo se bearish)" />
-          <FactorRow name="Accum" max="+1.0" rule="Accumulation score ≥40/70" />
-          <FactorRow name="FVG" max="+0.5" rule="Fair value gap bullish aperti" />
-          <FactorRow name="Range" max="+0.5" rule="Posizione bassa nel range (<30%)" />
-          <FactorRow name="ML" max="+2.5" rule="Modello setup WIN con score medio/forte" />
-          <FactorRow name="MTF / Trend / POCShift" max="var" rule="Conferme multi-timeframe e shift del valore" />
+        <div style={{
+          background: C.card2, borderRadius: 16, border: `1px solid ${C.border}`, padding: 16,
+        }}>
+          <FactorBar name="POC" max="+2.0" pct={80} rule="Distanza dal Point of Control del volume profile" />
+          <FactorBar name="Wyckoff" max="+2.0" pct={80} rule="Spring / bullish phase (penalità se bearish)" />
+          <FactorBar name="ML setup" max="+2.5" pct={100} rule="Predizione WIN del modello (score medio/forte)" />
+          <FactorBar name="EMA align" max="+1.5" pct={60} rule="price > EMA10 > EMA20 > EMA50" />
+          <FactorBar name="Sector rank" max="+1.5" pct={60} rule="Settore tra i top 3–5 del momento" />
+          <FactorBar name="RSI" max="+1.0" pct={40} rule="Zona 40–60 (30–40 mezzo punto)" />
+          <FactorBar name="MACD" max="+1.0" pct={40} rule="Istogramma positivo" />
+          <FactorBar name="Volume" max="+1.0" pct={40} rule="Relative volume ≥ 1.5×" />
+          <FactorBar name="Accum" max="+1.0" pct={40} rule="Accumulation score ≥ 40 / 70" />
+          <FactorBar name="Patterns / FVG / Range" max="fino +3" pct={50} rule="Candlestick, fair value gap, posizione nel range" />
         </div>
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
-          Soglia <code>min_confluence</code> (tipica ~48, con floor). Solo sopra soglia → Risk.
+        <p style={{ color: C.muted, fontSize: 12, margin: '12px 0 0', lineHeight: 1.6 }}>
+          Setup score preliminare 0–100 (EMA, RSI, MACD, volume, POC, settore, pattern).
+          Tipi: pullback_to_poc · breakout · ema_bounce · oversold_reversal · neutral.
         </p>
       </Section>
 
-      {/* CHANNELS */}
-      <Section title="4 · Canali" color={C.amber}>
-        <div style={{ display: 'grid', gap: 8 }}>
+      <Section title="Canali di alpha" color={C.amber}>
+        <div style={{ display: 'grid', gap: 10, paddingTop: 4 }}>
           {[
-            ['ALPHA', 'LIVE', C.blue, 'Stock-picking pullback/setup su confluence. Path principale.'],
-            ['MAX Strategy', 'SHADOW', C.amber, 'Structure weekly/daily/4H. Shadow sizing; live solo se flag + slot.'],
-            ['TREND', 'GATED', C.purple, 'Leadership/trend. Live se trend_live_enabled + slot.'],
-            ['Crash Deploy', 'GATED', C.red, 'Path opzionale su stress estremo (Settings), non default picking.'],
-            ['METALS', 'NEW', C.gold, 'GLD+SLV nello stesso pipeline, clamp 10% equity.'],
+            ['ALPHA', 'LIVE', C.blue, 'Path principale: pullback/setup su confluence.'],
+            ['MAX Strategy', 'SHADOW', C.amber, 'Structure multi-TF. Shadow sizing; live solo con flag + slot.'],
+            ['TREND', 'GATED', C.purple, 'Leadership/trend. Live se trend_live_enabled.'],
+            ['METALS', 'NEW', C.gold, 'GLD+SLV nello stesso pipeline, clamp 10%.'],
           ].map(([n, b, c, d]) => (
             <div key={n} style={{
-              background: C.card2, borderRadius: 10, padding: 12, borderTop: `3px solid ${c}`,
-              display: 'flex', justifyContent: 'space-between', gap: 8,
+              background: C.card2, borderRadius: 14, padding: 14,
+              border: `1px solid ${C.border}`, borderTop: `3px solid ${c}`,
+              display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start',
             }}>
               <div>
                 <div style={{ color: c, fontWeight: 800 }}>{n}</div>
-                <div style={{ fontSize: 12, marginTop: 4 }}>{d}</div>
+                <div style={{ color: C.muted, fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>{d}</div>
               </div>
               <Badge kind={b} />
             </div>
@@ -304,56 +350,75 @@ export default function Guide() {
         </div>
       </Section>
 
-      {/* MAX */}
-      <Section title="5 · Max Strategy — stati" color={C.amber}>
+      <Section title="Max Strategy — stati" color={C.amber}>
         <div style={{
-          background: C.card2, borderRadius: 10, padding: 12, border: `1px solid ${C.border}`,
-          fontFamily: 'ui-monospace, monospace', fontSize: 11.5, color: C.text, lineHeight: 1.8,
+          display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', padding: '8px 0 4px',
         }}>
-          ARMED → TRIGGERED → CONFIRMED_4H / CONFIRMED_DAILY / WAIT_RETEST
-          → INVALIDATED · EXPIRED · CLOSED
+          {['ARMED', 'TRIGGERED', 'CONFIRMED', 'WAIT_RETEST', 'INVALIDATED', 'EXPIRED', 'CLOSED'].map((s, i, arr) => (
+            <React.Fragment key={s}>
+              <span style={{
+                padding: '8px 12px', borderRadius: 10, fontSize: 11, fontWeight: 800,
+                color: C.amber, background: `${C.amber}15`, border: `1px solid ${C.amber}44`,
+              }}>{s}</span>
+              {i < arr.length - 1 && <span style={{ color: C.dim, alignSelf: 'center' }}>→</span>}
+            </React.Fragment>
+          ))}
         </div>
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
-          Shadow: WOULD_APPROVE / REDUCE / REJECT. Live gated da <code>max_live_enabled</code>.
+        <p style={{ color: C.muted, fontSize: 12, margin: '10px 0 0', lineHeight: 1.6 }}>
+          Shadow: WOULD_APPROVE / REDUCE / REJECT. Esecuzione live gated da max_live_enabled.
         </p>
       </Section>
 
-      {/* LLM */}
-      <Section title="6 · LLM" color={C.purple}>
-        <p style={{ marginTop: 0 }}>
-          Catena <strong style={{ color: C.text }}>Gemini → Groq → Cerebras</strong> con liste modelli candidati.
-          Desk Brief narrativo. <strong style={{ color: C.text }}>Non invia ordini</strong>. Fallback testuale se API giù.
+      <Section title="LLM & Desk Brief" color={C.purple}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 4 }}>
+          {['Gemini', 'Groq', 'Cerebras'].map((p, i) => (
+            <React.Fragment key={p}>
+              <span style={{
+                padding: '10px 14px', borderRadius: 12, fontWeight: 800, fontSize: 12,
+                color: C.purple, background: `${C.purple}18`, border: `1px solid ${C.purple}44`,
+              }}>{p}</span>
+              {i < 2 && <span style={{ color: C.dim }}>→</span>}
+            </React.Fragment>
+          ))}
+        </div>
+        <p style={{ color: C.muted, fontSize: 12.5, margin: '12px 0 0', lineHeight: 1.65 }}>
+          Solo narrativa (Desk Brief 160–220 parole + Telegram). <strong style={{ color: C.text }}>Non inviano ordini.</strong>
+          Fallback strutturato se le API non rispondono.
         </p>
       </Section>
 
-      {/* LIMITS */}
-      <Section title="7 · Disclosure investitore" color={C.pink}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div style={{ background: '#0a1f14', border: `1px solid ${C.green}44`, borderRadius: 12, padding: 12 }}>
-            <div style={{ color: C.green, fontWeight: 800, marginBottom: 6 }}>È</div>
-            <div style={{ fontSize: 11.5, lineHeight: 1.55 }}>
-              Software multi-agente swing US · risk engine esplicito · paper Alpaca · shadow Max · audit trade interno
+      <Section title="Disclosure" color={C.pink}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 4 }}>
+          <div style={{ background: '#071a10', border: `1px solid ${C.green}44`, borderRadius: 14, padding: 14 }}>
+            <div style={{ color: C.green, fontWeight: 900, marginBottom: 6 }}>È</div>
+            <div style={{ color: C.muted, fontSize: 11.5, lineHeight: 1.55 }}>
+              Software multi-agente swing US · risk engine esplicito · paper Alpaca · shadow Max
             </div>
           </div>
-          <div style={{ background: '#1a1010', border: `1px solid ${C.red}44`, borderRadius: 12, padding: 12 }}>
-            <div style={{ color: C.red, fontWeight: 800, marginBottom: 6 }}>Non è</div>
-            <div style={{ fontSize: 11.5, lineHeight: 1.55 }}>
-              Fondo regolamentato · garanzia vs SPY · track record auditato terzi · “AI che decide i trade da sola”
+          <div style={{ background: '#1a0c0c', border: `1px solid ${C.red}44`, borderRadius: 14, padding: 14 }}>
+            <div style={{ color: C.red, fontWeight: 900, marginBottom: 6 }}>Non è</div>
+            <div style={{ color: C.muted, fontSize: 11.5, lineHeight: 1.55 }}>
+              Fondo regolamentato · garanzia vs SPY · track record auditato · AI che ordina da sola
             </div>
           </div>
         </div>
       </Section>
 
       <div style={{
-        background: 'linear-gradient(90deg,#0f172a,#1e1b4b)', border: '1px solid #4c1d95',
-        borderRadius: 16, padding: 16,
+        background: 'linear-gradient(120deg, #0f172a, #1e1b4b)',
+        border: '1px solid #6d28d9', borderRadius: 18, padding: 18,
       }}>
-        <div style={{ color: C.purple, fontWeight: 800, fontSize: 11 }}>BOTTOM LINE</div>
-        <p style={{ margin: '8px 0 0', color: C.text, lineHeight: 1.65, fontSize: 13 }}>
+        <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1 }}>BOTTOM LINE</div>
+        <p style={{ margin: '8px 0 0', color: C.text, lineHeight: 1.7, fontSize: 13 }}>
           Dati → Alpha (confluence) → Risk (DPS×Kelly×limiti) → APM/Executor su Alpaca paper.
-          LLM solo per raccontare. Giudicate disciplina del Risk e qualità del segnale, non lo slogan.
+          LLM solo per raccontare. Il giudizio sta sulla disciplina del Risk e sulla qualità del segnale.
         </p>
       </div>
+
+      <p style={{ color: C.dim, fontSize: 11, textAlign: 'center', marginTop: 16 }}>
+        Per diagrammi interattivi drag-and-drop in futuro: libreria <code>@xyflow/react</code> (React Flow).
+        Questa pagina usa SVG nativo, zero dipendenze extra.
+      </p>
     </div>
   );
 }
