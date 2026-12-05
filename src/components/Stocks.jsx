@@ -1,3 +1,4 @@
+import { C, Card, PageHeader, EmptyState } from './ui';
 import React, { useMemo, useState } from 'react';
 import { getScoreColor, getSetupBadge } from '../utils/helpers';
 import StockDetail from './StockDetail';
@@ -137,7 +138,7 @@ export default function Stocks({
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Stock Intelligence</h2>
+          <PageHeader eyebrow="Scanner" title="Titoli" />
           <div style={{ color: '#64748b', fontSize: 11, marginTop: 4 }}>
             Universo 300 · Max Strategy in Shadow Mode · ordini Max OFF
           </div>
@@ -163,7 +164,7 @@ export default function Stocks({
         </div>
       </div>
 
-      <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, padding: 12, marginBottom: 14 }}>
+      <Card style={{ marginBottom: 14, padding: 14 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input
             value={query}
@@ -231,7 +232,7 @@ export default function Stocks({
         <div style={{ color: '#64748b', fontSize: 10, marginTop: 8 }}>
           {rows.length} risultati · {Math.min(visible, rows.length)} visualizzati
         </div>
-      </div>
+      </Card>
 
       <div
         style={{

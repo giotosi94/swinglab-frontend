@@ -5,6 +5,7 @@ import {
 import { fetchBenchmark } from '../utils/api';
 import ApmActions from './ApmActions';
 import PositionsUnified from './PositionsUnified';
+import { C, Card, Metric, PageHeader } from './ui';
 
 export default function Alpaca({
   alpacaData, equityPeriods, selectedPeriod, setSelectedPeriod, assets,
@@ -53,6 +54,7 @@ export default function Alpaca({
 
   return (
     <div>
+      <PageHeader eyebrow="Account" title="Alpaca" />
       {/* ===== Summary Cards ===== */}
       <div
         style={{
@@ -77,37 +79,14 @@ export default function Alpaca({
             c: periodPnL.pnl_pct >= 0 ? '#22c55e' : '#ef4444',
           },
         ].map((m) => (
-          <div
-            key={m.l}
-            style={{
-              background: '#0f172a',
-              borderRadius: 10,
-              padding: 14,
-              textAlign: 'center',
-              border: '1px solid #1e293b',
-            }}
-          >
-            <div style={{ fontSize: 11, color: '#64748b' }}>{m.l}</div>
-            <div
-              style={{
-                fontSize: 18,
-                fontWeight: 700,
-                color: m.c || 'white',
-                marginTop: 4,
-              }}
-            >
-              {m.v}
-            </div>
-          </div>
+          <Metric key={m.l} label={m.l} value={m.v} color={m.c || C.text} />
         ))}
       </div>
 
 
       {/* ========== EQUITY + BENCHMARK CHART ========== */}
       {Object.keys(equityPeriods).length > 0 && (
-        <div style={{
-          background: '#0f172a', borderRadius: 12, padding: 16, marginBottom: 20, border: '1px solid #1e293b',
-        }}>
+        <Card style={{ marginBottom: 20 }}>
           {/* Period selector + benchmark toggle */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', gap: 4 }}>
@@ -244,7 +223,7 @@ export default function Alpaca({
               </span>
             )}
           </div>
-        </div>
+        </Card>
       )}
 
       {/* ===== 🆕 v4.0 — APM Actions Widget ===== */}
@@ -255,10 +234,8 @@ export default function Alpaca({
       
       {/* ===== Portfolio Summary ===== */}
       {alpacaData.positions?.length > 0 && (
-        <div style={{
-          background: '#0f172a', borderRadius: 12, padding: 16, marginBottom: 20, border: '1px solid #1e293b',
-        }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 15 }}>💼 Portfolio Summary</h3>
+        <Card style={{ marginBottom: 20 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>Portfolio Summary</h3>
           {(() => {
             const positions = alpacaData.positions || [];
             const totalInvested = positions.reduce((s, p) => s + (p.entry_price * p.qty), 0);
@@ -278,15 +255,12 @@ export default function Alpaca({
                   { l: 'Winners', v: `${winners} 🟢`, c: '#22c55e' },
                   { l: 'Losers', v: `${losers} 🔴`, c: '#ef4444' },
                 ].map(m => (
-                  <div key={m.l} style={{ background: '#1e293b', borderRadius: 8, padding: 10, textAlign: 'center' }}>
-                    <div style={{ fontSize: 10, color: '#94a3b8' }}>{m.l}</div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: m.c || 'white', marginTop: 2 }}>{m.v}</div>
-                  </div>
+                  <Metric key={m.l} label={m.l} value={m.v} color={m.c || C.text} />
                 ))}
               </div>
             );
           })()}
-        </div>
+        </Card>
       )}
 
       {/* ===== Orders (ALL including bracket legs) ===== */}

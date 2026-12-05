@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { API_URL } from '../utils/constants';
 import { getScoreColor } from '../utils/helpers';
+import { C, Card, PageHeader, Button } from './ui';
 
 const COLORS = {
   XLK: '#3b82f6',
@@ -294,13 +295,13 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
 
   return (
     <div>
-      <h3 style={{ marginBottom: 14 }}>Sector Intelligence</h3>
+      <PageHeader eyebrow="Mercato" title="Settori" />
       <div style={{ display: 'flex', gap: 7, marginBottom: 12, flexWrap: 'wrap' }}>
         <button onClick={() => setChartMode('relative')} style={{ ...smallButtonStyle, background: chartMode === 'relative' ? '#2563eb' : '#1e293b', color: chartMode === 'relative' ? '#fff' : '#94a3b8' }}>Forza vs SPY</button>
         <button onClick={() => setChartMode('breadth')} style={{ ...smallButtonStyle, background: chartMode === 'breadth' ? '#7c3aed' : '#1e293b', color: chartMode === 'breadth' ? '#fff' : '#94a3b8' }}>Sector Bottom Breadth</button>
       </div>
 
-      <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, padding: 16, marginBottom: 16, display: chartMode === 'relative' ? 'block' : 'none' }}>
+      <Card style={{ marginBottom: 16, display: chartMode === 'relative' ? 'block' : 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
           <div>
             <div style={{ color: '#f8fafc', fontWeight: 800, fontSize: 16 }}>Forza relativa settori vs SPY</div>
@@ -490,9 +491,9 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
           Barre chiuse: {relativeData?.executed_days || 0} sedute, dal {relativeData?.start_date || 'N/D'} al {relativeData?.last_close_date || 'N/D'}.
           {projectionOn && <span style={{ color: '#fbbf24' }}> Tratteggio: seduta del {relativeData?.today} ancora in corso.</span>}
         </div>
-      </div>
+      </Card>
 
-      {chartMode === 'breadth' && <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, padding: 16, marginBottom: 16 }}>
+      {chartMode === 'breadth' && <Card style={{ marginBottom: 16 }}>}
         <div style={{ color: '#f8fafc', fontWeight: 800, fontSize: 16 }}>Partecipazione interna e potenziale bottom settoriale</div>
         <div style={{ color: '#64748b', fontSize: 11, marginTop: 3, marginBottom: 12 }}>% equal-weighted di aziende sopra la propria SMA200. Sul settore selezionato compaiono anche SMA20 e SMA50.</div>
         <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -508,9 +509,9 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
         {!loading && !error && breadthChartData.length > 1 && <ResponsiveContainer width="100%" height={360}><LineChart data={breadthChartData} margin={{ top: 10, right: 22, left: 0, bottom: 5 }}><CartesianGrid stroke="#1e293b" strokeDasharray="3 3" /><XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 9 }} interval="preserveStartEnd" /><YAxis tick={{ fill: '#64748b', fontSize: 9 }} domain={[0, 100]} tickFormatter={(value) => `${value}%`} /><Tooltip content={renderBreadthTooltip} /><ReferenceArea y1={0} y2={20} fill="#7f1d1d" fillOpacity={0.18} /><ReferenceArea y1={20} y2={40} fill="#78350f" fillOpacity={0.10} /><ReferenceLine y={20} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'Washout', fill: '#f87171', fontSize: 9 }} /><ReferenceLine y={50} stroke="#64748b" strokeDasharray="4 4" />{breadthSeries.map((item) => <Line key={item.code} type="monotone" dataKey={item.code} name={`${item.code} SMA200`} stroke={COLORS[item.code]} strokeWidth={focusCode === item.code ? 3 : 1.7} dot={false} connectNulls onClick={() => setFocusCode(item.code)} />)}{focusCode && <><Line type="monotone" dataKey={`${focusCode}__sma20`} name={`${focusCode} SMA20`} stroke="#f8fafc" strokeWidth={2} strokeDasharray="5 3" dot={false} connectNulls /><Line type="monotone" dataKey={`${focusCode}__sma50`} name={`${focusCode} SMA50`} stroke="#fbbf24" strokeWidth={2} strokeDasharray="3 3" dot={false} connectNulls /></>}</LineChart></ResponsiveContainer>}
         <div style={{ color: '#64748b', fontSize: 10, marginTop: 8 }}>Breadth equal-weighted su {breadthData?.executed_days || 0} sedute, dal {breadthData?.start_date || 'N/D'} al {breadthData?.end_date || 'N/D'}. Indicatore visuale, nessun impatto sugli ordini.</div>
         <div style={{ borderTop: '1px solid #1e293b', marginTop: 12, paddingTop: 12 }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><div><strong style={{ color: '#f8fafc' }}>Come viene calcolato</strong><div style={{ color: '#94a3b8', fontSize: 10, marginTop: 3 }}>Score 0-100: washout storico, recupero breadth, stabilizzazione dei nuovi minimi e partecipazione.</div></div><button onClick={() => setShowMethodology(!showMethodology)} style={smallButtonStyle}>{showMethodology ? 'Nascondi guida' : 'Apri guida'}</button></div>{showMethodology && <div style={{ color: '#cbd5e1', fontSize: 11, lineHeight: 1.65, marginTop: 10, display: 'grid', gap: 6 }}><div><strong>Breadth:</strong> percentuale equal-weighted delle aziende sopra SMA20, SMA50 e SMA200.</div><div><strong>Washout:</strong> breadth SMA200 molto bassa in assoluto e rispetto alla distribuzione annuale.</div><div><strong>Recupero:</strong> aumento della breadth SMA20 in 5 sedute e SMA50 in 10 sedute.</div><div><strong>Stabilizzazione:</strong> diminuzione delle aziende su nuovi minimi a 20 sedute.</div><div><strong>Attenzione:</strong> WASHOUT indica debolezza estrema, non un acquisto. BOTTOM IN FORMAZIONE richiede recupero e minori nuovi minimi.</div></div>}</div>
-      </div>}
+      </Card>}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1.2fr) minmax(280px, 0.8fr)', gap: 14, marginBottom: 18 }}>
-        <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 10, overflow: 'hidden' }}>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ padding: 12, color: '#f8fafc', fontWeight: 800 }}>
             Ranking settori
             <span style={{ color: '#64748b', fontSize: 10, fontWeight: 400, marginLeft: 8 }}>
@@ -560,9 +561,9 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
               </span>
             </div>
           ))}
-        </div>
+        </Card>
 
-        <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 10, overflow: 'hidden' }}>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ padding: 12, color: '#f8fafc', fontWeight: 800 }}>Best stock in {focusCode || 'settore'}</div>
 
           {focusedStocks.length === 0 && <div style={{ padding: 14, color: '#64748b', fontSize: 11 }}>Nessun asset disponibile.</div>}
@@ -614,7 +615,7 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
               </div>
             );
           })}
-        </div>
+        </Card>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
@@ -627,7 +628,7 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
                 setSelectedSector(sector.code);
                 setView('stocks');
               }}
-              style={{ background: '#0f172a', borderRadius: 10, padding: 14, cursor: 'pointer', border: '1px solid #1e293b' }}
+              style={{ background: C.panel, borderRadius: 16, padding: 14, cursor: 'pointer', border: `1px solid ${C.border}`, boxShadow: '0 8px 24px rgba(0,0,0,.18)' }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                 <span style={{ fontWeight: 700 }}>{sector.code}</span>

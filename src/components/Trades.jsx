@@ -1,3 +1,4 @@
+import { C, Card, PageHeader } from './ui';
 import React, { useState, useEffect } from 'react';
 import {
   XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -271,7 +272,7 @@ export default function Trades() {
   return (
     <div>
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0 }}>📊 Trades</h2>
+        <PageHeader eyebrow="Operazioni" title="Trades" />
         <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', flexWrap: 'wrap' }}>
           {[
             { id: 'history', label: '📋 History' },
