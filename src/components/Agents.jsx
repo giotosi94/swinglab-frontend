@@ -15,14 +15,15 @@ import {
   runAgentRollback,
 } from '../utils/api';
 import MlModelsPanel from './MlModelsPanel';
+import { C, PageHeader, Card } from './ui';
 
 const COLORS = {
-  bg: '#08101d', panel: '#0f172a', panel2: '#172235', border: '#23324a',
-  text: '#f8fafc', muted: '#8da0ba', green: '#22c55e', amber: '#f59e0b',
-  red: '#ef4444', blue: '#3b82f6', purple: '#8b5cf6', orange: '#f97316',
+  bg: C.bg, panel: C.panel, panel2: C.panel2, border: C.border,
+  text: C.text, muted: C.muted, green: C.green, amber: C.amber,
+  red: C.red, blue: C.blue, purple: C.purple, orange: C.orange,
 };
 
-const panel = { background: COLORS.panel, border: `1px solid ${COLORS.border}`, borderRadius: 14 };
+const panel = { background: COLORS.panel, border: `1px solid ${COLORS.border}`, borderRadius: 16 };
 const compactCard = { background: COLORS.panel2, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: 12 };
 
 function formatDate(value) {
@@ -209,15 +210,18 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
   return (
     <div style={{ color: COLORS.text }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: 22 }}>Multi-Agent Control Center</h2>
-          <div style={{ color: COLORS.muted, fontSize: 11, marginTop: 4 }}>Ultima pipeline: {formatDate(ps?.last_run)} · {pipeline.timing?.total || 0}s</div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Badge color={stateColor}>{systemState}</Badge>
-          <button onClick={() => { fetchAgentsStatus(); loadExtras(); }} style={{ background: COLORS.panel2, color: COLORS.text, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 14px', cursor: 'pointer' }}>Aggiorna</button>
-        </div>
+      <PageHeader
+        eyebrow="Sistema"
+        title="Agenti"
+        right={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Badge color={stateColor}>{systemState}</Badge>
+            <button onClick={() => { fetchAgentsStatus(); loadExtras(); }} style={{ background: COLORS.panel2, color: COLORS.text, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 14px', cursor: 'pointer' }}>Aggiorna</button>
+          </div>
+        }
+      />
+      <div style={{ color: COLORS.muted, fontSize: 11, marginTop: -8, marginBottom: 16 }}>
+        Ultima pipeline: {formatDate(ps?.last_run)} · {pipeline.timing?.total || 0}s
       </div>
 
       <div style={{ ...panel, padding: 10, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto' }}>

@@ -9,22 +9,7 @@ import {
   fetchMarketBrief,
   runMarketBrief,
 } from '../utils/api';
-
-const C = {
-  panel: '#0f172a',
-  panel2: '#0b1220',
-  border: '#1e293b',
-  border2: '#18243a',
-  text: '#f8fafc',
-  muted: '#64748b',
-  dim: '#94a3b8',
-  green: '#22c55e',
-  red: '#ef4444',
-  amber: '#f59e0b',
-  blue: '#38bdf8',
-  purple: '#8b5cf6',
-  orange: '#f97316',
-};
+import { C, Card, Header, Pill, Metric, Button, EmptyState } from './ui';
 
 const REGIME_EXPLAIN = {
   BULL: 'Trend e partecipazione allineati: il rialzo è ampio e sostenuto.',
@@ -77,87 +62,6 @@ function parseDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function Card({ children, onClick, style }) {
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        background: 'linear-gradient(145deg, #0f172a 0%, #0b1220 100%)',
-        border: `1px solid ${C.border}`,
-        borderRadius: 16,
-        padding: 18,
-        cursor: onClick ? 'pointer' : 'default',
-        boxShadow: '0 10px 32px rgba(0,0,0,0.22)',
-        transition: 'border-color .18s ease, transform .18s ease, box-shadow .18s ease',
-        ...style,
-      }}
-      onMouseEnter={(e) => {
-        if (onClick) {
-          e.currentTarget.style.borderColor = '#334155';
-          e.currentTarget.style.transform = 'translateY(-1px)';
-          e.currentTarget.style.boxShadow = '0 14px 40px rgba(0,0,0,0.32)';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (onClick) {
-          e.currentTarget.style.borderColor = C.border;
-          e.currentTarget.style.transform = 'none';
-          e.currentTarget.style.boxShadow = '0 10px 32px rgba(0,0,0,0.22)';
-        }
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Header({ eyebrow, title, right }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12, gap: 10 }}>
-      <div>
-        {eyebrow && (
-          <div style={{ fontSize: 9, color: C.muted, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>
-            {eyebrow}
-          </div>
-        )}
-        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.text }}>{title}</h3>
-      </div>
-      {right && <div style={{ fontSize: 9, color: '#475569', whiteSpace: 'nowrap' }}>{right}</div>}
-    </div>
-  );
-}
-
-function Pill({ children, color = C.blue }) {
-  return (
-    <span
-      style={{
-        color,
-        background: `${color}16`,
-        border: `1px solid ${color}38`,
-        borderRadius: 999,
-        padding: '3px 9px',
-        fontSize: 9,
-        fontWeight: 700,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Metric({ label, value, color = C.text, sub }) {
-  return (
-    <div style={{ background: C.panel2, border: `1px solid ${C.border2}`, borderRadius: 10, padding: 12, minWidth: 0 }}>
-      <div style={{ fontSize: 8, color: C.muted, textTransform: 'uppercase', letterSpacing: 0.8 }}>{label}</div>
-      <div style={{ marginTop: 5, fontSize: 18, fontWeight: 900, color, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {value}
-      </div>
-      {sub && <div style={{ marginTop: 4, fontSize: 10, color: C.dim }}>{sub}</div>}
-    </div>
-  );
-}
-
 export default function Dashboard({
   marketData,
   assets,
@@ -181,6 +85,7 @@ export default function Dashboard({
   const [marketBrief, setMarketBrief] = useState(null);
   const [mbBusy, setMbBusy] = useState(false);
   const [mbMsg, setMbMsg] = useState(null);
+  const [briefTab, setBriefTab] = useState('desk');
 
   useEffect(() => {
     let alive = true;
@@ -427,115 +332,77 @@ export default function Dashboard({
         </div>
       )}
 
-      <Card
-        style={{
-          marginBottom: 14,
-          borderLeft: `3px solid ${reportText ? C.purple : C.muted}`,
-          background: reportText
-            ? 'linear-gradient(145deg, rgba(139,92,246,.08) 0%, #0b1220 55%)'
-            : undefined,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 9, color: C.muted, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>
+      <Card style={{ marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              onClick={() => setBriefTab('desk')}
+              style={{
+                background: briefTab === 'desk' ? 'rgba(139,92,246,.18)' : 'transparent',
+                color: briefTab === 'desk' ? C.text : C.dim,
+                border: `1px solid ${briefTab === 'desk' ? C.purple + '66' : C.border}`,
+                borderRadius: 8,
+                padding: '6px 12px',
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
               Desk Brief
-            </div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.text }}>Analisi di mercato</h3>
-            <div style={{ fontSize: 9, color: '#475569', marginTop: 4 }}>
-              {reportSource || 'IN ATTESA'}
-            </div>
-          </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleRegenerateBrief();
-            }}
-            disabled={briefBusy}
-            style={{
-              background: briefBusy ? C.panel2 : 'rgba(139,92,246,.18)',
-              color: C.text,
-              border: `1px solid ${C.purple}66`,
-              borderRadius: 8,
-              padding: '8px 12px',
-              cursor: briefBusy ? 'wait' : 'pointer',
-              fontWeight: 700,
-              fontSize: 11,
-            }}
-          >
-            {briefBusy ? 'Genero…' : 'Rigenera brief'}
-          </button>
-        </div>
-
-        {briefMsg && (
-          <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>{briefMsg}</div>
-        )}
-
-        {reportText ? (
-          <div style={{ fontSize: 13.5, color: '#e2e8f0', lineHeight: 1.85, whiteSpace: 'pre-wrap', fontWeight: 450 }}>
-            {reportText}
-          </div>
-        ) : (
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-            Nessun brief salvato. Premi «Rigenera brief» oppure aspetta il prossimo run della pipeline.
-          </div>
-        )}
-      </Card>
-
-      <Card
-        style={{
-          marginBottom: 14,
-          borderLeft: `3px solid ${marketBrief?.text ? C.blue : C.muted}`,
-          background: marketBrief?.text
-            ? 'linear-gradient(145deg, rgba(56,189,248,.08) 0%, #0b1220 55%)'
-            : undefined,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 9, color: C.muted, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 3 }}>
+            </button>
+            <button
+              onClick={() => setBriefTab('market')}
+              style={{
+                background: briefTab === 'market' ? 'rgba(56,189,248,.18)' : 'transparent',
+                color: briefTab === 'market' ? C.text : C.dim,
+                border: `1px solid ${briefTab === 'market' ? C.blue + '66' : C.border}`,
+                borderRadius: 8,
+                padding: '6px 12px',
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
               Market Brief
-            </div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.text }}>Indici · Mag 7 · Settori</h3>
-            <div style={{ fontSize: 9, color: '#475569', marginTop: 4 }}>
-              {marketBrief?.source ? marketBrief.source.toUpperCase() : 'IN ATTESA'}
-              {marketBrief?.created_at ? ` · ${new Date(marketBrief.created_at).toLocaleString('it-IT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}` : ''}
-            </div>
+            </button>
           </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleRegenerateMarketBrief();
-            }}
-            disabled={mbBusy}
-            style={{
-              background: mbBusy ? C.panel2 : 'rgba(56,189,248,.18)',
-              color: C.text,
-              border: `1px solid ${C.blue}66`,
-              borderRadius: 8,
-              padding: '8px 12px',
-              cursor: mbBusy ? 'wait' : 'pointer',
-              fontWeight: 700,
-              fontSize: 11,
-            }}
+          <Button
+            variant="secondary"
+            disabled={briefTab === 'desk' ? briefBusy : mbBusy}
+            onClick={briefTab === 'desk' ? handleRegenerateBrief : handleRegenerateMarketBrief}
           >
-            {mbBusy ? 'Genero…' : 'Rigenera Market Brief'}
-          </button>
+            {(briefTab === 'desk' ? briefBusy : mbBusy) ? 'Genero…' : 'Rigenera'}
+          </Button>
         </div>
 
-        {mbMsg && (
-          <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>{mbMsg}</div>
+        {(briefTab === 'desk' ? briefMsg : mbMsg) && (
+          <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
+            {briefTab === 'desk' ? briefMsg : mbMsg}
+          </div>
         )}
 
-        {marketBrief?.text ? (
-          <div style={{ fontSize: 13.5, color: '#e2e8f0', lineHeight: 1.85, whiteSpace: 'pre-wrap', fontWeight: 450 }}>
-            {marketBrief.text}
-          </div>
+        {briefTab === 'desk' ? (
+          reportText ? (
+            <div style={{ fontSize: 13.5, color: '#e2e8f0', lineHeight: 1.8, whiteSpace: 'pre-wrap' }}>
+              {reportText}
+            </div>
+          ) : (
+            <EmptyState>Nessun Desk Brief salvato. Premi Rigenera o aspetta il prossimo run.</EmptyState>
+          )
         ) : (
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-            Nessun Market Brief salvato. Premi «Rigenera Market Brief» oppure aspetta il prossimo run della pipeline.
-          </div>
+          marketBrief?.text ? (
+            <div style={{ fontSize: 13.5, color: '#e2e8f0', lineHeight: 1.8, whiteSpace: 'pre-wrap' }}>
+              {marketBrief.text}
+            </div>
+          ) : (
+            <EmptyState>Nessun Market Brief salvato. Premi Rigenera o aspetta il prossimo run.</EmptyState>
+          )
         )}
+        <div style={{ marginTop: 10, fontSize: 10, color: C.muted }}>
+          {briefTab === 'desk'
+            ? (reportSource || 'IN ATTESA')
+            : `${(marketBrief?.source || 'IN ATTESA').toUpperCase()}${marketBrief?.created_at ? ' · ' + new Date(marketBrief.created_at).toLocaleString('it-IT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : ''}`}
+        </div>
       </Card>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14, marginBottom: 14 }}>
@@ -620,28 +487,6 @@ export default function Dashboard({
         )}
       </Card>
 
-      {ctx && Array.isArray(ctx.sectors) && ctx.sectors.length > 0 && (
-        <Card>
-          <Header eyebrow="Flusso di capitale" title="Settori" right={ctx.intraday_available ? 'INTRADAY ON' : 'BARRE CHIUSE'} />
-          <div style={{ display: 'grid', gap: 5 }}>
-            {ctx.sectors.slice(0, 8).map((s) => {
-              const inFocus = focusSectors.includes(s.sector);
-              const inAvoid = avoidSectors.includes(s.sector);
-              const edge = inFocus ? C.green : inAvoid ? C.red : 'transparent';
-              return (
-                <div key={s.sector} onClick={() => onGoToSector && onGoToSector(s.sector)} style={{ display: 'grid', gridTemplateColumns: '52px 1fr 64px 64px', gap: 8, alignItems: 'center', padding: '7px 9px', borderRadius: 8, cursor: onGoToSector ? 'pointer' : 'default', background: inFocus ? 'rgba(34,197,94,.05)' : inAvoid ? 'rgba(239,68,68,.04)' : C.panel2, border: `1px solid ${C.border2}`, borderLeft: `3px solid ${edge}` }}>
-                  <div style={{ fontSize: 11, fontWeight: 800 }}>{s.sector}</div>
-                  <div style={{ fontSize: 10, color: C.dim }}>{inFocus ? 'FOCUS' : inAvoid ? 'EVITA' : s.status || '—'}</div>
-                  <div style={{ textAlign: 'right', fontSize: 11, fontWeight: 700, color: Number(s.rs_swing) >= 0 ? C.green : C.red }}>
-                    {Number(s.rs_swing) >= 0 ? '+' : ''}{Number(s.rs_swing || 0).toFixed(1)}%
-                  </div>
-                  <div style={{ textAlign: 'right', fontSize: 10, color: C.muted }}>20g</div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

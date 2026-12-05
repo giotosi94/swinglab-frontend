@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import TradingChannels from './TradingChannels';
+import { C, PageHeader, Card } from './ui';
 
 export default function Settings({ settings, setSettings, saveSettings, settingsSaving }) {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -7,10 +8,7 @@ export default function Settings({ settings, setSettings, saveSettings, settings
 
   return (
     <div>
-      <div style={{ marginBottom: 22 }}>
-        <div style={{ fontSize: 11, color: "#64748b", letterSpacing: 1.4, textTransform: "uppercase", marginBottom: 4 }}>Configurazione</div>
-        <h2 style={{ margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: -0.5 }}>Settings</h2>
-      </div>
+      <PageHeader eyebrow="Configurazione" title="Settings" />
       <TradingChannels />
 
       <div style={{
