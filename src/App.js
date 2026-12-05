@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
 import { useToast } from './components/Toast';
 import Navbar from './components/Navbar';
@@ -12,6 +12,24 @@ import Guide from './components/Guide';
 import Trades from './components/Trades';
 import SystemHealth from './components/SystemHealth';
 import * as api from './utils/api';
+
+// Polling intervals (ms) — P0: less aggressive, view-aware
+const LIVE_PRICES_MS = 45000;   // was 15s → was redrawing whole app
+const ALPACA_MS = 90000;        // was 60s
+const DATA_MS = 300000;         // 5 min, silent (no loading flash)
+
+function shallowEqualPrices(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) {
+    const k = ka[i];
+    if (a[k] !== b[k]) return false;
+  }
+  return true;
+}
 
 function App() {
   const toast = useToast();
@@ -53,78 +71,99 @@ function App() {
   });
   const [settingsSaving, setSettingsSaving] = useState(false);
 
-  const refreshMarket = async () => {
+  // Ignore stale responses when component unmounted / view changed mid-fetch
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const refreshMarket = useCallback(async () => {
     const d = await api.fetchMarket();
+    if (!mountedRef.current) return;
     if (d && typeof d === 'object') setMarketData(d);
-  };
+  }, []);
 
-  const refreshEquityHistory = async () => {
+  const refreshEquityHistory = useCallback(async () => {
     const d = await api.fetchEquityHistory();
+    if (!mountedRef.current) return;
     if (d && typeof d === 'object') setEquityPeriods(d);
-  };
+  }, []);
 
-  const refreshLivePrices = async () => {
+  const refreshLivePrices = useCallback(async () => {
     const d = await api.fetchLivePrices();
-    if (d && typeof d === 'object' && !d.detail) setLivePrices(d);
-  };
+    if (!mountedRef.current) return;
+    if (d && typeof d === 'object' && !d.detail) {
+      setLivePrices((prev) => (shallowEqualPrices(prev, d) ? prev : d));
+    }
+  }, []);
 
-  const refreshAlpaca = async () => {
+  const refreshAlpaca = useCallback(async () => {
     const d = await api.fetchAlpaca();
+    if (!mountedRef.current) return;
     if (d && !d.error) setAlpacaData(d);
-  };
+  }, []);
 
-  const refreshTrader = async () => {
+  const refreshTrader = useCallback(async () => {
     const d = await api.fetchTrader();
+    if (!mountedRef.current) return;
     if (d && !d.error) setTraderData(d);
-  };
+  }, []);
 
-  const refreshData = async () => {
+  // Initial load: shows loading spinner once
+  const refreshDataInitial = useCallback(async () => {
     setLoading(true);
     const result = await api.fetchSectorsAndAssets(250);
-    if (result) {
+    if (mountedRef.current && result) {
       setSectors(result.sectors);
       setAssets(result.assets);
     }
-    setLoading(false);
-  };
+    if (mountedRef.current) setLoading(false);
+  }, []);
 
-  const refreshStockOverview = async () => {
-    if (stockAssetsLoading) return;
+  // Background refresh: no loading flash / no full-page "recalculate" feel
+  const refreshDataSilent = useCallback(async () => {
+    const result = await api.fetchSectorsAndAssets(250);
+    if (!mountedRef.current || !result) return;
+    setSectors(result.sectors);
+    setAssets(result.assets);
+  }, []);
+
+  const refreshStockOverview = useCallback(async () => {
     setStockAssetsLoading(true);
     const data = await api.fetchAssetsOverview(305);
-    if (Array.isArray(data)) setStockAssets(data);
-    setStockAssetsLoading(false);
-  };
+    if (mountedRef.current && Array.isArray(data)) setStockAssets(data);
+    if (mountedRef.current) setStockAssetsLoading(false);
+  }, []);
 
-  const refreshMlPredictions = async () => {
+  const refreshMlPredictions = useCallback(async () => {
     const d = await api.fetchMlPredictions();
-    if (d && d.top_20) {
-      const map = {};
-      d.top_20.forEach((p) => { map[p.ticker] = p; });
-      setMlPredictions(map);
-    }
-  };
+    if (!mountedRef.current || !d || !d.top_20) return;
+    const map = {};
+    d.top_20.forEach((p) => { map[p.ticker] = p; });
+    setMlPredictions(map);
+  }, []);
 
-  const refreshTrendPredictions = async () => {
+  const refreshTrendPredictions = useCallback(async () => {
     const d = await api.fetchTrendPredictions();
-    if (d && d.predictions) {
-      const map = {};
-      d.predictions.forEach((p) => { map[p.ticker] = p; });
-      setTrendPredictions(map);
-    }
-  };
+    if (!mountedRef.current || !d || !d.predictions) return;
+    const map = {};
+    d.predictions.forEach((p) => { map[p.ticker] = p; });
+    setTrendPredictions(map);
+  }, []);
 
-  const refreshAgentsStatus = async () => {
+  const refreshAgentsStatus = useCallback(async () => {
     setAgentsLoading(true);
     const d = await api.fetchAgentsStatus();
-    if (d && !d.error) setAgentsStatus(d);
-    setAgentsLoading(false);
-  };
+    if (mountedRef.current && d && !d.error) setAgentsStatus(d);
+    if (mountedRef.current) setAgentsLoading(false);
+  }, []);
 
-  const refreshSettings = async () => {
+  const refreshSettings = useCallback(async () => {
     const d = await api.fetchSettings();
+    if (!mountedRef.current) return;
     if (d && !d.error && d.max_positions) setSettings((p) => ({ ...p, ...d }));
-  };
+  }, []);
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -170,8 +209,9 @@ function App() {
     return false;
   };
 
+  // ── Boot: one-shot loads + slow silent data interval ─────────────────────
   useEffect(() => {
-    refreshData();
+    refreshDataInitial();
     refreshTrader();
     refreshAlpaca();
     refreshLivePrices();
@@ -182,23 +222,51 @@ function App() {
     refreshMlPredictions();
     refreshTrendPredictions();
 
-    const p = setInterval(refreshLivePrices, 15000);
-    const a = setInterval(refreshAlpaca, 60000);
-    const d = setInterval(refreshData, 300000);
+    const dataTimer = setInterval(refreshDataSilent, DATA_MS);
 
     return () => {
-      clearInterval(p);
-      clearInterval(a);
-      clearInterval(d);
+      clearInterval(dataTimer);
     };
-    // eslint-disable-next-line
-  }, []);
+  }, [
+    refreshDataInitial,
+    refreshTrader,
+    refreshAlpaca,
+    refreshLivePrices,
+    refreshEquityHistory,
+    refreshMarket,
+    refreshSettings,
+    refreshAgentsStatus,
+    refreshMlPredictions,
+    refreshTrendPredictions,
+    refreshDataSilent,
+  ]);
 
+  // ── P0: live prices only on views that show them ─────────────────────────
+  useEffect(() => {
+    const needsLive = view === 'dashboard' || view === 'alpaca' || view === 'stocks';
+    if (!needsLive) return undefined;
+
+    refreshLivePrices();
+    const timer = setInterval(refreshLivePrices, LIVE_PRICES_MS);
+    return () => clearInterval(timer);
+  }, [view, refreshLivePrices]);
+
+  // ── P0: alpaca poll only on dashboard / alpaca ───────────────────────────
+  useEffect(() => {
+    const needsAlpaca = view === 'dashboard' || view === 'alpaca';
+    if (!needsAlpaca) return undefined;
+
+    refreshAlpaca();
+    const timer = setInterval(refreshAlpaca, ALPACA_MS);
+    return () => clearInterval(timer);
+  }, [view, refreshAlpaca]);
+
+  // ── Load heavy data only when entering the related view ──────────────────
   useEffect(() => {
     if (view === 'agents') refreshAgentsStatus();
     if (view === 'stocks' && stockAssets.length === 0) refreshStockOverview();
-    // eslint-disable-next-line
-  }, [view]);
+    if (view === 'alpaca') refreshEquityHistory();
+  }, [view, stockAssets.length, refreshAgentsStatus, refreshStockOverview, refreshEquityHistory]);
 
   const handleDashboardStockSelect = (stock) => {
     setSelectedStock(stock);
@@ -219,27 +287,16 @@ function App() {
         setSelectedSector={setSelectedSector}
       />
 
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: 20 }}>
-        {stockLoading && (
-          <div style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(10,14,23,0.7)', zIndex: 100,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
+      <div style={{ padding: '16px 20px', maxWidth: 1400, margin: '0 auto' }}>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: 80, color: '#64748b' }}>
             <div style={{
-              background: '#1e293b', borderRadius: 12, padding: '24px 40px',
-              border: '1px solid #334155', textAlign: 'center',
-            }}>
-              <div className="skeleton" style={{ width: 40, height: 40, borderRadius: '50%', margin: '0 auto 12px' }} />
-              <div style={{ color: '#94a3b8', fontSize: 14 }}>Caricamento stock...</div>
-            </div>
-          </div>
-        )}
-
-        {loading && !['agents', 'settings', 'guide', 'health'].includes(view) ? (
-          <div style={{ textAlign: 'center', padding: 40, color: '#64748b' }}>
-            <div className="skeleton" style={{ width: 200, height: 20, margin: '0 auto 12px' }} />
-            <div className="skeleton" style={{ width: 150, height: 14, margin: '0 auto' }} />
+              width: 32, height: 32, border: '3px solid #1e293b',
+              borderTopColor: '#3b82f6', borderRadius: '50%',
+              animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
+            }} />
+            Caricamento SwingLab…
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           </div>
         ) : view === 'dashboard' ? (
           <Dashboard
@@ -265,6 +322,7 @@ function App() {
             livePrices={livePrices}
             onLoadFullStock={loadFullStock}
             mlPredictions={mlPredictions} trendPredictions={trendPredictions}
+            stockLoading={stockLoading}
           />
         ) : view === 'agents' ? (
           <Agents
