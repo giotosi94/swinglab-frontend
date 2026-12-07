@@ -1,4 +1,4 @@
-const API = process.env.REACT_APP_API_URL || 'https://swinglab-backend.onrender.com';
+import { API } from './constants';
 
 async function get(path) {
   try {

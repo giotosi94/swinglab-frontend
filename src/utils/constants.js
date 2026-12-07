@@ -1,7 +1,6 @@
-export const API_URL = 'https://swinglab-backend.onrender.com';
-
-export const API =
-  process.env.REACT_APP_API_URL || 'https://swinglab-backend.onrender.com';
+// Single source of truth for the backend URL
+export const API = process.env.REACT_APP_API_URL || 'https://swinglab-backend.onrender.com';
+export const API_URL = API;
 
 export const AGENT_INFO = {
   macro_analyst: {

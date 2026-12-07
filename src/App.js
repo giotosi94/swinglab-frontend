@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import './App.css';
 import { useToast } from './components/Toast';
 import Navbar from './components/Navbar';
@@ -8,9 +8,9 @@ import Stocks from './components/Stocks';
 import Agents from './components/Agents';
 import Alpaca from './components/Alpaca';
 import Settings from './components/Settings';
-import Guide from './components/Guide';
-import Trades from './components/Trades';
-import SystemHealth from './components/SystemHealth';
+const Guide = React.lazy(() => import('./components/Guide'));
+const Trades = React.lazy(() => import('./components/Trades'));
+const SystemHealth = React.lazy(() => import('./components/SystemHealth'));
 import * as api from './utils/api';
 
 // Polling intervals (ms) — P0: less aggressive, view-aware
@@ -340,7 +340,7 @@ function App() {
             onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
           />
         ) : view === 'trades' ? (
-          <Trades />
+          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Trades /></Suspense>
         ) : view === 'settings' ? (
           <Settings
             settings={settings} setSettings={setSettings}
@@ -348,9 +348,9 @@ function App() {
             alpacaData={alpacaData}
           />
         ) : view === 'health' ? (
-          <SystemHealth />
+          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><SystemHealth /></Suspense>
         ) : view === 'guide' ? (
-          <Guide />
+          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Guide /></Suspense>
         ) : null}
       </div>
     </div>
