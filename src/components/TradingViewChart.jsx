@@ -130,24 +130,44 @@ export default function TradingViewChart({ ticker = 'SPY', height = 500, theme =
             {ticker} · TradingView
           </div>
           <div style={{ color: palette.subtitle, fontSize: 10 }}>
-            Daily · SMA 200 · Volume Profile
+            Daily · SMA 200 · Volume Profile (apri per profilo completo)
           </div>
         </div>
 
-        <button
-          onClick={() => setFullscreen(!full)}
-          style={{
-            background: palette.buttonBg,
-            color: palette.buttonText,
-            border: `1px solid ${palette.buttonBorder}`,
-            borderRadius: 7,
-            padding: '7px 11px',
-            cursor: 'pointer',
-            fontWeight: 700,
-          }}
-        >
-          {full ? '✕ Chiudi' : '⛶ Schermo intero'}
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <a
+            href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(ticker)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              background: palette.buttonBg,
+              color: palette.buttonText,
+              border: `1px solid ${palette.buttonBorder}`,
+              borderRadius: 7,
+              padding: '7px 11px',
+              cursor: 'pointer',
+              fontWeight: 700,
+              textDecoration: 'none',
+              fontSize: 12,
+            }}
+          >
+            Volume Profile
+          </a>
+          <button
+            onClick={() => setFullscreen(!full)}
+            style={{
+              background: palette.buttonBg,
+              color: palette.buttonText,
+              border: `1px solid ${palette.buttonBorder}`,
+              borderRadius: 7,
+              padding: '7px 11px',
+              cursor: 'pointer',
+              fontWeight: 700,
+            }}
+          >
+            {full ? '✕ Chiudi' : '⛶ Schermo intero'}
+          </button>
+        </div>
       </div>
 
       <Widget
