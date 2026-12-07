@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
 } from 'recharts';
-import { fetchBenchmark } from '../utils/api';
+import { fetchBenchmark, fetchEquitySnapshots } from '../utils/api';
 import ApmActions from './ApmActions';
 import PositionsUnified from './PositionsUnified';
 import { C, Card, Metric, PageHeader } from './ui';
@@ -12,6 +12,7 @@ export default function Alpaca({
 }) {
   const [spyData, setSpyData] = useState(null);
   const [showBenchmark, setShowBenchmark] = useState(true);
+  const [localEquity, setLocalEquity] = useState(null);
 
 
   // Period P&L calculation
@@ -29,6 +30,16 @@ export default function Alpaca({
   };
 
   const periodPnL = getPeriodPnL();
+
+  useEffect(() => {
+    let alive = true;
+    fetchEquitySnapshots(24).then((res) => {
+      if (alive && res && Array.isArray(res.points) && res.points.length > 1) {
+        setLocalEquity(res.points);
+      }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
 
   // Order status color
@@ -167,7 +178,7 @@ export default function Alpaca({
           {equityPeriods[selectedPeriod] && (
             <ResponsiveContainer width="100%" height={250}>
               <AreaChart data={(() => {
-                const eqData = equityPeriods[selectedPeriod] || [];
+                const eqData = (selectedPeriod === '1D' && localEquity && localEquity.length > 1) ? localEquity : (equityPeriods[selectedPeriod] || []);
                 if (!eqData.length) return [];
                 const startEq = eqData[0]?.equity || 100000;
                 const spyByDate = {};
