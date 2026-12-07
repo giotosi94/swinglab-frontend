@@ -38,15 +38,23 @@ export default function BacktestWidget() {
 
   const loadScanStatus = async () => {
     try {
-      const response = await fetch(`${API_URL}/api/data/max-scan/status`);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const response = await fetch(`${API_URL}/api/data/max-scan/status`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       setScanStatus(data);
       window.clearTimeout(scanPollRef.current);
-      if (data.running_now) {
-        scanPollRef.current = window.setTimeout(loadScanStatus, 15000);
+      if (data.running_now || data.status === "running") {
+        scanPollRef.current = window.setTimeout(loadScanStatus, 12000);
       }
     } catch (error) {
-      setScanStatus({ status: "error", error: error.message });
+      // Non azzerare lo stato precedente se è solo un timeout momentaneo
+      setScanStatus(prev => prev ? { ...prev, lastError: error.message } : { status: "error", error: error.message });
+      // Riprova comunque tra un po'
+      window.clearTimeout(scanPollRef.current);
+      scanPollRef.current = window.setTimeout(loadScanStatus, 15000);
     }
   };
 
@@ -221,9 +229,11 @@ export default function BacktestWidget() {
       </div>
       {scanStatus && (
         <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10 }}>
-          Scan Max: {scanStatus.status || (scanStatus.running ? "running" : "done")}
+          Scan Max: {scanStatus.status || (scanStatus.running_now ? "running" : "done")}
+          {scanStatus.tickers_done != null ? ` · ${scanStatus.tickers_done}/${scanStatus.tickers_total || "?"} ticker` : ""}
           {scanStatus.analyses != null ? ` · ${scanStatus.analyses} analisi` : ""}
           {scanStatus.signals_saved != null ? ` · ${scanStatus.signals_saved} segnali` : ""}
+          {scanStatus.lastError ? ` · (timeout: ${scanStatus.lastError})` : ""}
           {scanStatus.error ? ` · errore: ${scanStatus.error}` : ""}
         </div>
       )}
