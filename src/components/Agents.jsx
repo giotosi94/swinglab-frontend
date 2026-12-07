@@ -428,33 +428,80 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
       {tab === 'max' && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 12 }}>
-            <Kpi label="Would Arm" value={alphaCounts.WOULD_ARM || 0} color={COLORS.blue} />
-            <Kpi label="Would Buy" value={alphaCounts.WOULD_BUY || 0} color={COLORS.green} />
-            <Kpi label="Would Wait" value={alphaCounts.WOULD_WAIT || 0} color={COLORS.amber} />
-            <Kpi label="Risk Reject" value={riskCounts.WOULD_REJECT || 0} color={COLORS.red} />
+          <Card style={{ marginBottom: 14, padding: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Cosa è Max Shadow</div>
+            <div style={{ fontSize: 12, color: COLORS.dim, lineHeight: 1.6 }}>
+              Simulazione di Max Strategy. Non esegue ordini. Ti dice cosa farebbe adesso su ogni titolo:
+              <strong style={{ color: COLORS.green }}> WOULD_BUY</strong> = pronto a comprare,
+              <strong style={{ color: COLORS.blue }}> WOULD_ARM</strong> = ordine condizionale pronto,
+              <strong style={{ color: COLORS.amber }}> WOULD_WAIT</strong> = setup visto ma non ancora,
+              <strong style={{ color: COLORS.red }}> WOULD_REJECT</strong> = scartato (fase, score, già aperto, regime).
+              Regime attuale: <strong style={{ color: COLORS.text }}>{maxShadow?.regime || '—'}</strong>
+              {maxShadow?.updated_at ? ` · aggiornato ${formatDate(maxShadow.updated_at)}` : ''}
+            </div>
+          </Card>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 14 }}>
+            <Kpi label="Would Buy" value={alphaCounts.WOULD_BUY || 0} color={COLORS.green} hint="pronto" />
+            <Kpi label="Would Arm" value={alphaCounts.WOULD_ARM || 0} color={COLORS.blue} hint="condizionale" />
+            <Kpi label="Would Wait" value={alphaCounts.WOULD_WAIT || 0} color={COLORS.amber} hint="osserva" />
+            <Kpi label="Would Reject" value={alphaCounts.WOULD_REJECT || 0} color={COLORS.red} hint="scartato" />
+            <Kpi label="Risk Reject" value={riskCounts.WOULD_REJECT || 0} color={COLORS.red} hint="blocco risk" />
           </div>
-          <section style={{ ...panel, padding: 12, overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 700, fontSize: 11 }}>
-              <thead>
-                <tr style={{ color: COLORS.muted, textAlign: 'left' }}>
-                  {['Ticker', 'Alpha', 'Risk', 'Piano'].map((label) => (
-                    <th key={label} style={{ padding: '8px 7px', borderBottom: `1px solid ${COLORS.border}` }}>{label}</th>
+
+          {['WOULD_BUY', 'WOULD_ARM', 'WOULD_WAIT', 'WOULD_REJECT'].map((action) => {
+            const group = maxRows.filter((r) => r.shadow_action === action);
+            if (!group.length) return null;
+            const color = action === 'WOULD_BUY' ? COLORS.green : action === 'WOULD_ARM' ? COLORS.blue : action === 'WOULD_WAIT' ? COLORS.amber : COLORS.red;
+            const label = action === 'WOULD_BUY' ? 'Pronti a comprare' : action === 'WOULD_ARM' ? 'Armati (ordine condizionale)' : action === 'WOULD_WAIT' ? 'In attesa' : 'Scartati';
+            return (
+              <div key={action} style={{ marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <Badge color={color}>{action}</Badge>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{label}</span>
+                  <span style={{ fontSize: 11, color: COLORS.muted }}>({group.length})</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
+                  {group.slice(0, 24).map((row) => (
+                    <div key={row.ticker} style={{
+                      background: COLORS.panel2,
+                      border: `1px solid ${COLORS.border}`,
+                      borderLeft: `3px solid ${color}`,
+                      borderRadius: 10,
+                      padding: '10px 12px',
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontWeight: 800, fontSize: 13 }}>{row.ticker}</span>
+                        <span style={{ fontWeight: 800, fontSize: 12, color }}>{Number(row.max_score || 0).toFixed(0)}</span>
+                      </div>
+                      <div style={{ fontSize: 10, color: COLORS.dim, marginTop: 4 }}>
+                        {row.plan_status || '—'} · {row.market_phase || '—'}
+                      </div>
+                      {row.rejection_reasons && row.rejection_reasons.length > 0 && (
+                        <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 4, lineHeight: 1.4 }}>
+                          {row.rejection_reasons.slice(0, 2).join(' · ')}
+                        </div>
+                      )}
+                      {row.trigger_price && (
+                        <div style={{ fontSize: 10, color: COLORS.dim, marginTop: 3 }}>
+                          trigger {Number(row.trigger_price).toFixed(2)}
+                          {row.invalidation_price ? ` · stop ${Number(row.invalidation_price).toFixed(2)}` : ''}
+                        </div>
+                      )}
+                    </div>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {maxRows.slice(0, 30).map((row) => (
-                  <tr key={row.ticker} style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                    <td style={{ padding: 8, fontWeight: 800 }}>{row.ticker}</td>
-                    <td><Badge color={row.shadow_action === 'WOULD_BUY' ? COLORS.green : row.shadow_action === 'WOULD_ARM' ? COLORS.blue : COLORS.amber}>{row.shadow_action}</Badge></td>
-                    <td>{row.risk ? <Badge color={COLORS.muted}>{row.risk.risk_shadow_decision}</Badge> : '—'}</td>
-                    <td>{row.plan_status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+                </div>
+              </div>
+            );
+          })}
+
+          {maxRows.length === 0 && (
+            <Card>
+              <div style={{ fontSize: 12, color: COLORS.muted, textAlign: 'center', padding: 16 }}>
+                Nessun candidato in shadow. La pipeline non ha ancora scritto lo stato, oppure Max non ha trovato setup.
+              </div>
+            </Card>
+          )}
         </>
       )}
 
