@@ -33,12 +33,17 @@ export default function Alpaca({
 
   useEffect(() => {
     let alive = true;
-    fetchEquitySnapshots(24).then((res) => {
-      if (alive && res && Array.isArray(res.points) && res.points.length > 1) {
-        setLocalEquity(res.points);
-      }
-    }).catch(() => {});
-    return () => { alive = false; };
+    async function load() {
+      try {
+        const res = await fetchEquitySnapshots(24);
+        if (alive && res && Array.isArray(res.points) && res.points.length >= 1) {
+          setLocalEquity(res.points);
+        }
+      } catch {}
+    }
+    load();
+    const id = setInterval(load, 60000);
+    return () => { alive = false; clearInterval(id); };
   }, []);
 
 
@@ -178,7 +183,7 @@ export default function Alpaca({
           {equityPeriods[selectedPeriod] && (
             <ResponsiveContainer width="100%" height={250}>
               <AreaChart data={(() => {
-                const eqData = (selectedPeriod === '1D' && localEquity && localEquity.length > 1) ? localEquity : (equityPeriods[selectedPeriod] || []);
+                const eqData = (selectedPeriod === '1D' && localEquity && localEquity.length >= 1) ? localEquity : (equityPeriods[selectedPeriod] || []);
                 if (!eqData.length) return [];
                 const startEq = eqData[0]?.equity || 100000;
                 const spyByDate = {};
