@@ -477,6 +477,30 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
                       <div style={{ fontSize: 10, color: COLORS.dim, marginTop: 4 }}>
                         {row.plan_status || '—'} · {row.market_phase || '—'}
                       </div>
+                      {(row.rebound_quality || row.hell_days != null) && (
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                          {row.rebound_quality && (
+                            <span style={{
+                              fontSize: 9, fontWeight: 800, padding: '2px 6px', borderRadius: 6,
+                              background: row.rebound_quality === 'STRONG' ? COLORS.green + '22' : row.rebound_quality === 'GOOD' ? COLORS.blue + '22' : COLORS.panel,
+                              color: row.rebound_quality === 'STRONG' ? COLORS.green : row.rebound_quality === 'GOOD' ? COLORS.blue : COLORS.muted,
+                              border: `1px solid ${row.rebound_quality === 'STRONG' ? COLORS.green : row.rebound_quality === 'GOOD' ? COLORS.blue : COLORS.border}`,
+                            }}>
+                              REBOUND {row.rebound_quality}
+                            </span>
+                          )}
+                          {row.hell_days != null && row.hell_days > 0 && (
+                            <span style={{ fontSize: 9, color: COLORS.amber, fontWeight: 700 }}>
+                              inferno {row.hell_days}d
+                            </span>
+                          )}
+                          {row.drawdown_pct != null && (
+                            <span style={{ fontSize: 9, color: row.drawdown_pct <= -25 ? COLORS.red : COLORS.muted }}>
+                              dd {Number(row.drawdown_pct).toFixed(1)}%
+                            </span>
+                          )}
+                        </div>
+                      )}
                       {row.rejection_reasons && row.rejection_reasons.length > 0 && (
                         <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 4, lineHeight: 1.4 }}>
                           {row.rejection_reasons.slice(0, 2).join(' · ')}
