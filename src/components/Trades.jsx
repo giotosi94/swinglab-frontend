@@ -276,7 +276,7 @@ export default function Trades() {
         <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', flexWrap: 'wrap' }}>
           {[
             { id: 'history', label: '📋 History' },
-            { id: 'analytics', label: '📊 Analytics' },
+            { id: 'backtest', label: '🧪 Backtest' },
             { id: 'dps', label: '💰 DPS + Kelly' },
           ].map((t) => (
             <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
@@ -289,7 +289,7 @@ export default function Trades() {
         </div>
       </div>
 
-      {activeTab === 'analytics' ? (
+      {activeTab === 'backtest' ? (
         <Analytics />
       ) : activeTab === 'dps' ? (
         renderDPSTab()
@@ -346,10 +346,7 @@ export default function Trades() {
             </div>
           )}
 
-          {/* Info: metriche in Analytics */}
-          <div style={{ background: '#3b82f610', border: '1px solid #3b82f633', borderRadius: 8, padding: '8px 12px', marginBottom: 16, fontSize: 12, color: '#94a3b8' }}>
-            💡 Metriche complete (Win Rate, P&L reale, Profit Factor, drawdown…) nella tab <strong style={{ color: '#3b82f6' }}>📊 Analytics</strong>.
-          </div>
+
 
           {/* Filtri */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
