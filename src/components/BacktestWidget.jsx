@@ -5,6 +5,8 @@ import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, 
 export default function BacktestWidget() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [scanLoading, setScanLoading] = useState(false);
+  const [scanStatus, setScanStatus] = useState(null);
   const [showLab, setShowLab] = useState(false);
   const [days, setDays] = useState(180);
   const [usePreset, setUsePreset] = useState(true);
@@ -95,6 +97,29 @@ export default function BacktestWidget() {
       window.clearTimeout(scanPollRef.current);
     };
   }, []);
+
+  const startMaxScan = async () => {
+    setScanLoading(true);
+    setScanStatus({ status: "starting" });
+    try {
+      const response = await fetch(`${API_URL}/api/data/max-scan/start?restart=true&scan_days=760`, { method: "POST" });
+      const data = await response.json();
+      setScanStatus(data);
+      // poll status a few times
+      let tries = 0;
+      const poll = async () => {
+        if (tries++ > 20) return;
+        const st = await fetch(`${API_URL}/api/data/max-scan/status`).then(r => r.json()).catch(() => null);
+        if (st) setScanStatus(st);
+        if (st && st.running) setTimeout(poll, 4000);
+        else setScanLoading(false);
+      };
+      setTimeout(poll, 2000);
+    } catch (e) {
+      setScanStatus({ error: e.message });
+      setScanLoading(false);
+    }
+  };
 
   const runBacktest = async () => {
     setLoading(true);
@@ -211,11 +236,22 @@ export default function BacktestWidget() {
           <button onClick={() => setShowLab(!showLab)} style={{ background: "#1e293b", color: "#cbd5e1", fontSize: 12, fontWeight: 700, borderRadius: 8, padding: "8px 12px", border: "1px solid #334155", cursor: "pointer" }}>
             {showLab ? "Chiudi configurazione" : "Configura"}
           </button>
+          <button onClick={startMaxScan} disabled={scanLoading} style={{ background: scanLoading ? "#334155" : "#0f766e", color: "white", fontSize: 12, fontWeight: 700, borderRadius: 8, padding: "8px 12px", border: "none", cursor: scanLoading ? "not-allowed" : "pointer" }}>
+            {scanLoading ? "Scan Max..." : "Scan Max"}
+          </button>
           <button onClick={runBacktest} disabled={loading} style={{ background: loading ? "#334155" : "#2563eb", color: "white", fontSize: 13, fontWeight: 700, borderRadius: 8, padding: "8px 16px", border: "none", cursor: loading ? "not-allowed" : "pointer" }}>
             {loading ? "Simulazione..." : "Avvia backtest"}
           </button>
         </div>
       </div>
+      {scanStatus && (
+        <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10 }}>
+          Scan Max: {scanStatus.status || (scanStatus.running ? "running" : "done")}
+          {scanStatus.analyses != null ? ` · ${scanStatus.analyses} analisi` : ""}
+          {scanStatus.signals_saved != null ? ` · ${scanStatus.signals_saved} segnali` : ""}
+          {scanStatus.error ? ` · errore: ${scanStatus.error}` : ""}
+        </div>
+      )}
 
       {showLab && (
         <div style={{ background: "#0f172a", borderRadius: 10, padding: 16, marginBottom: 16, border: "1px solid #334155" }}>
