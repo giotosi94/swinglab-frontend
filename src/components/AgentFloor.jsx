@@ -26,10 +26,20 @@ function Stat({ label, value, hint, color }) {
       borderRadius: 16,
       padding: '14px 16px',
       minWidth: 0,
+      display: 'flex',
+      flexDirection: 'column',
     }}>
-      <div style={{ color: C.dim, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ color: color || C.text, fontSize: 28, fontWeight: 750, marginTop: 6, letterSpacing: -0.6 }}>{value}</div>
-      {hint && <div style={{ color: C.muted, fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>{hint}</div>}
+      <div style={{ color: C.dim, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase', minHeight: 16 }}>{label}</div>
+      <div style={{
+        color: color || C.text,
+        fontSize: 28,
+        fontWeight: 700,
+        marginTop: 8,
+        letterSpacing: -0.4,
+        fontVariantNumeric: 'tabular-nums',
+        lineHeight: 1,
+      }}>{value}</div>
+      <div style={{ color: C.muted, fontSize: 12, marginTop: 8, lineHeight: 1.4, minHeight: 34 }}>{hint || ''}</div>
     </div>
   );
 }
@@ -191,14 +201,15 @@ export default function AgentFloor({
               onClick={() => onOpen(stage.id)}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '72px 1fr',
-                gap: 14,
+                gridTemplateColumns: '52px minmax(0, 1fr)',
+                gap: 12,
                 textAlign: 'left',
                 background: 'transparent',
                 border: 0,
                 padding: 0,
                 cursor: 'pointer',
                 color: 'inherit',
+                alignItems: 'stretch',
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -221,16 +232,26 @@ export default function AgentFloor({
                 borderRadius: 18,
                 padding: '14px 16px',
                 marginBottom: 10,
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr) 84px',
+                columnGap: 12,
+                alignItems: 'center',
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'baseline' }}>
-                  <div style={{ color: C.text, fontSize: 18, fontWeight: 750 }}>{stage.name}</div>
-                  <div style={{ color: ok ? '#34d399' : C.muted, fontSize: 11, fontWeight: 800 }}>{ok ? 'IN LINEA' : String(status).toUpperCase()}</div>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'baseline' }}>
+                    <div style={{ color: C.text, fontSize: 18, fontWeight: 700 }}>{stage.name}</div>
+                    <div style={{ color: ok ? '#34d399' : C.muted, fontSize: 11, fontWeight: 800 }}>{ok ? 'IN LINEA' : String(status).toUpperCase()}</div>
+                  </div>
+                  <div style={{ color: C.muted, fontSize: 13, lineHeight: 1.5, marginTop: 4 }}>{stage.text}</div>
+                  <div style={{ color: C.dim, fontSize: 12, lineHeight: 1.45, marginTop: 8 }}>{stage.hint}</div>
                 </div>
-                <div style={{ color: C.muted, fontSize: 13, lineHeight: 1.5, marginTop: 4 }}>{stage.text}</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 10, alignItems: 'flex-end' }}>
-                  <div style={{ color: C.dim, fontSize: 12, lineHeight: 1.45, maxWidth: 560 }}>{stage.hint}</div>
-                  <div style={{ color: stage.color, fontSize: 22, fontWeight: 750 }}>{stage.score}</div>
-                </div>
+                <div style={{
+                  color: stage.color,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  fontVariantNumeric: 'tabular-nums',
+                  textAlign: 'right',
+                }}>{stage.score}</div>
               </div>
             </button>
           );
