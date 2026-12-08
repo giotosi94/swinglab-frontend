@@ -176,12 +176,21 @@ export default function PositionsUnified({
           const stop = Number(detail.stop_loss || 0);
           const target = Number(detail.target || 0);
           const lastTarget = Number(adaptive?.last_target_hit ?? detail.last_target_hit ?? 0);
-          const protectedPosition = stop > 0;
+          const strategy = detail.strategy || (ticker === 'SPY' ? 'CRASH DEPLOY' : '');
+          const handsOff = Boolean(detail.unmanaged) || ticker === 'SPY';
+          const strategyColor = {
+            MAX: '#22d3ee',
+            ALPHA: '#60a5fa',
+            TREND: '#fbbf24',
+            SHORT: '#f87171',
+            'CRASH DEPLOY': '#fb923c',
+          }[strategy] || '#94a3b8';
+          const protectedPosition = !handsOff && stop > 0;
           const setupType = detail.setup_type || asset.setup_type;
           const canOpenStock = Boolean(onLoadFullStock || setSelectedStock || setView);
 
           return (
-            <div key={ticker} style={{ background: '#111827', border: `1px solid ${protectedPosition ? '#1e293b' : '#ef444466'}`, borderRadius: 10, overflow: 'hidden' }}>
+            <div key={ticker} style={{ background: '#111827', border: `1px solid ${handsOff || protectedPosition ? '#1e293b' : '#ef444466'}`, borderRadius: 10, overflow: 'hidden' }}>
               <div style={{ padding: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
@@ -205,9 +214,14 @@ export default function PositionsUnified({
                     >
                       {ticker}
                     </button>
-                    {setupType && getSetupBadge(setupType)}
-                    <span style={{ color: protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
-                      {protectedPosition ? 'PROTETTA' : 'STOP MANCANTE'}
+                    {strategy && (
+                      <span style={{ color: strategyColor, background: `${strategyColor}22`, border: `1px solid ${strategyColor}55`, borderRadius: 10, padding: '2px 7px', fontSize: 9, fontWeight: 800 }}>
+                        {strategy}
+                      </span>
+                    )}
+                    {setupType && setupType !== 'unknown' && setupType !== 'crash_deploy' && getSetupBadge(setupType)}
+                    <span style={{ color: handsOff ? '#94a3b8' : protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
+                      {handsOff ? 'LIBERA' : protectedPosition ? 'PROTETTA' : 'STOP MANCANTE'}
                     </span>
                     {detail.apm_managed && (
                       <span style={{ color: '#a78bfa', background: '#8b5cf622', border: '1px solid #8b5cf644', borderRadius: 10, padding: '2px 7px', fontSize: 9, fontWeight: 700 }}>
