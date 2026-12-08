@@ -171,6 +171,7 @@ export default function PositionsUnified({
           const currentPrice = Number(live.price ?? live.current_price ?? position.current_price ?? detail.current_price ?? asset.price ?? 0);
           const entryPrice = Number(position.entry_price ?? position.avg_entry_price ?? detail.entry_price ?? 0);
           const quantity = Number(position.qty ?? detail.qty ?? 0);
+          const isShort = quantity < 0 || position.side === 'short';
           const marketValue = Number(position.market_value ?? currentPrice * quantity ?? 0);
           const stop = Number(detail.stop_loss || 0);
           const target = Number(detail.target || 0);
