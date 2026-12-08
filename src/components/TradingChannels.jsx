@@ -34,6 +34,8 @@ export default function TradingChannels() {
   const [maxError, setMaxError] = useState(null);
   const [trendState, setTrendState] = useState(null);
   const [trendBusy, setTrendBusy] = useState(false);
+  const [shortState, setShortState] = useState(null);
+  const [shortBusy, setShortBusy] = useState(false);
 
   const loadTrend = async () => {
     try {
@@ -61,10 +63,34 @@ export default function TradingChannels() {
         await fetch(`${API}/api/agents/${agent}/set-param?key=trend_live_enabled&value=${next}`, { method: 'POST' });
       }
       await loadTrend();
+    loadShort();
     } catch (e) {
       setTrendState(null);
     }
     setTrendBusy(false);
+  };
+
+  
+  const loadShort = async () => {
+    try {
+      const r = await fetch(`${API}/api/agents/alpha_strategist/params`).then((x) => x.json());
+      setShortState({ enabled: Boolean(r?.params?.short_enabled), slots: r?.params?.short_slots ?? 2 });
+    } catch (e) {
+      setShortState(null);
+    }
+  };
+  const toggleShort = async () => {
+    if (!shortState) return;
+    const next = shortState.enabled ? 'false' : 'true';
+    if (!window.confirm(`Vuoi ${next === 'true' ? 'ATTIVARE' : 'DISATTIVARE'} Max Short?`)) return;
+    setShortBusy(true);
+    try {
+      await fetch(`${API}/api/agents/alpha_strategist/set-param?key=short_enabled&value=${next}`, { method: 'POST' });
+      await loadShort();
+    } catch (e) {
+      setShortState(null);
+    }
+    setShortBusy(false);
   };
 
   const loadMax = async () => {
@@ -96,13 +122,16 @@ export default function TradingChannels() {
         await fetch(`${API}/api/agents/${agent}/set-param?key=max_live_enabled&value=${next}`, { method: 'POST' });
       }
       await loadMax();
+    loadShort();
     } catch (e) {
       setMaxError('Errore durante il cambio stato');
     }
     setMaxBusy(false);
   };
 
-  useEffect(() => { loadMax(); loadTrend(); }, []);
+  useEffect(() => { loadMax();
+    loadShort(); loadTrend();
+    loadShort(); }, []);
 
   const trendOn = trendState?.enabled;
   const trendColor = trendOn ? '#a78bfa' : '#64748b';
@@ -149,7 +178,31 @@ export default function TradingChannels() {
           {maxError && <div style={{ color: '#ef4444', marginTop: 4 }}>{maxError}</div>}
         </Row>
 
-        <CrashDeployToggle />
+        
+      <Row
+        title="Max Short"
+        color="#f97316"
+        badge={shortState?.enabled ? 'LIVE' : 'OFF'}
+        badgeColor={shortState?.enabled ? '#22c55e' : '#64748b'}
+        right={
+          <button
+            onClick={toggleShort}
+            disabled={shortBusy || !shortState}
+            style={{
+              background: shortState?.enabled ? '#ef4444' : '#22c55e',
+              color: 'white', border: 'none', borderRadius: 8,
+              padding: '8px 16px', fontWeight: 700, cursor: 'pointer',
+            }}
+          >
+            {shortBusy ? '…' : shortState?.enabled ? 'Disattiva' : 'Attiva'}
+          </button>
+        }
+      >
+        Short su metals e indici. Rounding top + Siffredi + dump gate. Stop e target dopo il fill.
+        {shortState ? ` · ${shortState.slots} slot` : ''}
+      </Row>
+
+      <CrashDeployToggle />
 
         <Row
           title="📈 Trend Leadership"
