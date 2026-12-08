@@ -112,7 +112,7 @@ export default function MlModelsPanel() {
       <div style={compactCard}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <div style={{ color: accent, fontWeight: 800, fontSize: 12 }}>
-            {family === 'xgboost' ? 'XGBoost · WIN/LOSS' : 'Trend · 5 giorni'}
+            {family === 'xgboost' ? 'Guadagno o perdita' : 'Direzione a 5 giorni'}
           </div>
           <button
             onClick={() => handleRollback(family)}
@@ -128,9 +128,9 @@ export default function MlModelsPanel() {
           </button>
         </div>
         <div style={{ fontSize: 11, color: COLORS.muted, lineHeight: 1.7, marginBottom: 8 }}>
-          <div>production: <strong style={{ color: COLORS.text }}>{prodLabel}</strong></div>
+          <div>Versione in uso: <strong style={{ color: COLORS.text }}>{prodLabel}</strong></div>
           {data.production?.metadata?.accuracy != null && (
-            <div>accuracy: <strong style={{ color: COLORS.green }}>{data.production.metadata.accuracy}%</strong></div>
+            <div>Precisione sui dati di prova: <strong style={{ color: COLORS.green }}>{data.production.metadata.accuracy}%</strong></div>
           )}
           {data.production?.previous_version && (
             <div>previous: <strong style={{ color: COLORS.text }}>{data.production.previous_version}</strong></div>
@@ -182,11 +182,12 @@ export default function MlModelsPanel() {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <div style={{ color: COLORS.blue, fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' }}>
-            ML Models v3
+            Modelli
           </div>
-          <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Versioning modelli</h3>
-          <div style={{ color: COLORS.muted, fontSize: 11, lineHeight: 1.5, maxWidth: 520 }}>
-            XGBoost (WIN/LOSS) e Trend (5g). Training automatico la domenica. Promote / rollback senza interrompere il pipeline.
+          <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Due modelli, un voto ciascuno</h3>
+          <div style={{ color: COLORS.muted, fontSize: 12, lineHeight: 1.6, maxWidth: 640 }}>
+            Il primo stima se un ingresso finisce in guadagno. Il secondo stima se il titolo sale nei cinque giorni successivi.
+            Non comprano da soli: Alpha li usa come un voto in più. La domenica si riallenano. In produzione resta una sola versione. Le altre si possono promuovere o rimettere quella di prima.
           </div>
         </div>
         <button

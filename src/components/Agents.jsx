@@ -15,9 +15,11 @@ import {
   fetchAgentGuardrail,
   runAgentRollback,
   fetchAgentsPerf,
+  runAgentsPerf,
 } from '../utils/api';
 import MlModelsPanel from './MlModelsPanel';
-import { C, PageHeader, Card } from './ui';
+import AgentFloor from './AgentFloor';
+import { C, Card } from './ui';
 
 const COLORS = {
   bg: C.bg, panel: C.panel, panel2: C.panel2, border: C.border,
@@ -75,6 +77,7 @@ function Reasoning({ title, text, color }) {
 
 export default function Agents({ agentsStatus, agentsLoading, selectedAgent, setSelectedAgent, agentDecisions, fetchAgentDecisions, fetchAgentsStatus }) {
   const [perf, setPerf] = useState(null);
+  const [perfBusy, setPerfBusy] = useState(false);
   useEffect(() => {
     fetchAgentsPerf().then(setPerf).catch(() => {});
   }, []);
@@ -206,9 +209,6 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
     ['validation', 'Validazione'],
   ];
 
-  const systemState = pipeline?.status || (agentsLoading ? 'loading' : 'idle');
-  const stateColor = systemState === 'ok' || systemState === 'idle' ? COLORS.green : systemState === 'loading' ? COLORS.amber : COLORS.red;
-
   function cohortColor(key) {
     if (key === 'ACTIONABLE') return COLORS.green;
     if (key === 'NEAR_MISS') return COLORS.amber;
@@ -218,71 +218,39 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
   return (
     <div style={{ color: COLORS.text }}>
-      {perf && (perf.macro || perf.max) && (
-        <div style={{ ...panel, padding: 14, marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, marginBottom: 10 }}>Performance agenti (ultimi 90g)</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div style={compactCard}>
-              <div style={{ color: COLORS.muted, fontSize: 11 }}>Macro</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: (perf.macro?.hit_rate || 0) >= 50 ? COLORS.green : COLORS.amber }}>
-                {perf.macro?.hit_rate ?? '—'}%
-              </div>
-              <div style={{ fontSize: 11, color: COLORS.muted }}>hit rate · avg {perf.macro?.avg_forward_return ?? 0}%</div>
-            </div>
-            <div style={compactCard}>
-              <div style={{ color: COLORS.muted, fontSize: 11 }}>Max</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: (perf.max?.hit_rate || 0) >= 50 ? COLORS.green : COLORS.amber }}>
-                {perf.max?.hit_rate ?? '—'}%
-              </div>
-              <div style={{ fontSize: 11, color: COLORS.muted }}>hit rate · T1 {perf.max?.t1_hit_rate ?? 0}%</div>
-            </div>
-          </div>
-          {perf.computed_at && <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 8 }}>Aggiornato: {new Date(perf.computed_at).toLocaleString('it-IT')}</div>}
-        </div>
-      )}
-
-      <PageHeader
-        eyebrow="Sistema"
-        title="Agenti"
-        right={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Badge color={stateColor}>{systemState}</Badge>
-            <button onClick={() => { fetchAgentsStatus(); loadExtras(); }} style={{ background: COLORS.panel2, color: COLORS.text, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 14px', cursor: 'pointer' }}>Aggiorna</button>
-          </div>
-        }
+      <AgentFloor
+        perf={perf}
+        busy={perfBusy}
+        onRecalc={async () => {
+          setPerfBusy(true);
+          try {
+            await runAgentsPerf();
+            const next = await fetchAgentsPerf();
+            if (next) setPerf(next);
+          } finally {
+            setPerfBusy(false);
+          }
+        }}
+        onRefresh={() => { fetchAgentsStatus(); loadExtras(); }}
+        steps={pipeline.steps || {}}
+        regime={market.regime || market.market_regime}
+        armed={alphaCounts.WOULD_ARM || 0}
+        ready={alphaCounts.WOULD_BUY || 0}
+        waiting={alphaCounts.WOULD_WAIT || 0}
+        rejected={alphaCounts.WOULD_REJECT || 0}
+        guardrail={alphaGuardrail}
+        apmActions={apm.summary?.actions_count ?? apm.summary?.total_actions}
+        lastRun={agentsLoading ? 'aggiornamento…' : formatDate(ps?.last_run)}
+        onOpen={(name) => { setTab('agents'); setSelectedAgent(name); if (name !== 'adaptive_position_manager') fetchAgentDecisions(name); }}
       />
-      <div style={{ color: COLORS.muted, fontSize: 11, marginTop: -8, marginBottom: 16 }}>
-        Ultima pipeline: {formatDate(ps?.last_run)} · {pipeline.timing?.total || 0}s
-      </div>
-
-      <div style={{ ...panel, padding: 10, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto' }}>
-        {['macro_analyst', 'alpha_strategist', 'risk_manager', 'adaptive_position_manager', 'executor'].map((name, index) => {
-          const info = AGENT_INFO[name];
-          const status = pipeline.steps?.[name] || 'unknown';
-          if (!info) return null;
-          const color = status === 'ok' ? info.color : status === 'error' ? COLORS.red : COLORS.muted;
-          return (
-            <React.Fragment key={name}>
-              {index > 0 && <span style={{ color: '#43516a' }}>→</span>}
-              <button
-                onClick={() => { setTab('agents'); setSelectedAgent(name); if (name !== 'adaptive_position_manager') fetchAgentDecisions(name); }}
-                style={{ flex: 1, minWidth: 125, background: selectedAgent === name ? `${color}18` : 'transparent', border: 0, borderBottom: `2px solid ${color}`, color: COLORS.text, borderRadius: 8, padding: 9, cursor: 'pointer', textAlign: 'left' }}
-              >
-                <span>{info.emoji}</span> <strong style={{ fontSize: 11 }}>{info.name}</strong>
-                <div style={{ color, fontSize: 9, marginTop: 3 }}>{status === 'ok' ? 'OK' : status.toUpperCase()}</div>
-              </button>
-            </React.Fragment>
-          );
-        })}
-      </div>
 
       <section style={{ ...panel, padding: 16, marginBottom: 14, borderLeft: `3px solid ${COLORS.purple}` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div>
-            <div style={{ color: COLORS.purple, fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' }}>Learning Machine v3</div>
-            <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Parametri appresi</h3>
-            <div style={{ color: COLORS.muted, fontSize: 11, lineHeight: 1.5, maxWidth: 520 }}>
-              Aggiornamento controllato (max 25% per ciclo) + guardrail WR. Alpha impara per posizione; APM guarda +5g post EXIT.
+            <div style={{ color: COLORS.purple, fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' }}>Learning</div>
+            <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Le soglie si muovono da sole, poco</h3>
+            <div style={{ color: COLORS.muted, fontSize: 12, lineHeight: 1.55, maxWidth: 560 }}>
+              Dopo i trade chiusi, Alpha e APM possono spostare una soglia al massimo del 25%. Se il win rate crolla, il sistema torna alla versione precedente. Non sceglie i titoli: aggiusta solo i numeri con cui li filtra.
             </div>
           </div>
           <button
@@ -406,6 +374,10 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
       </section>
 
       <MlModelsPanel />
+
+      <div style={{ color: COLORS.muted, fontSize: 12, margin: '4px 0 14px' }}>
+        Sotto, il dettaglio: decisioni, APM, Max e la validazione.
+      </div>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 14, overflowX: 'auto' }}>
         {tabs.map(([key, label]) => (
