@@ -326,7 +326,7 @@ export default function BacktestWidget() {
             </label>
             <label style={{ ...toggleStyle, color: "#f59e0b", fontWeight: 700, opacity: scanDone ? 1 : 0.5 }}>
               <input type="checkbox" checked={maxStrategy} disabled={!scanDone && !maxStrategy} onChange={(event) => setMaxStrategy(event.target.checked)} />
-              Max Strategy point-in-time
+              Max Strategy point-in-time. Target: POC, gap, minimo pre-massimi, poi i massimi. Senza 4H storico.
             </label>
             <label style={{ ...toggleStyle, color: "#f59e0b", opacity: maxStrategy ? 1 : 0.4 }}>
               <input type="checkbox" checked={maxCycleFilter} disabled={!maxStrategy} onChange={(event) => setMaxCycleFilter(event.target.checked)} />
