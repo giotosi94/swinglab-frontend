@@ -2,14 +2,14 @@ import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react
 import './App.css';
 import { useToast } from './components/Toast';
 import Navbar from './components/Navbar';
-import Desk from './components/Desk';
+import Dashboard from './components/Dashboard';
 import Sectors from './components/Sectors';
 import Stocks from './components/Stocks';
 import Agents from './components/Agents';
 import Alpaca from './components/Alpaca';
 import Settings from './components/Settings';
 const Guide = React.lazy(() => import('./components/Guide'));
-const Book = React.lazy(() => import('./components/Book'));
+const Trades = React.lazy(() => import('./components/Trades'));
 const SystemHealth = React.lazy(() => import('./components/SystemHealth'));
 import * as api from './utils/api';
 
@@ -299,15 +299,16 @@ function App() {
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           </div>
         ) : view === 'dashboard' ? (
-          <Desk
-            marketData={marketData}
-            assets={assets}
-            livePrices={livePrices}
-            alpacaData={alpacaData}
-            equityPeriods={equityPeriods}
+          <Dashboard
+            marketData={marketData} assets={assets} livePrices={livePrices}
+            setSelectedStock={handleDashboardStockSelect}
+            alpacaData={alpacaData} sectors={sectors}
+            agentsStatus={agentsStatus}
+            onGoToAlpaca={() => setView('alpaca')}
+            onGoToAgents={() => setView('agents')}
+            onGoToSector={(code) => { setSelectedSector(code); setView('stocks'); }}
             onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
-            setSelectedStock={setSelectedStock}
-            setView={setView}
+            mlPredictions={mlPredictions} trendPredictions={trendPredictions}
           />
         ) : view === 'sectors' ? (
           <Sectors
@@ -339,7 +340,7 @@ function App() {
             onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
           />
         ) : view === 'trades' ? (
-          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Book /></Suspense>
+          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Trades /></Suspense>
         ) : view === 'settings' ? (
           <Settings
             settings={settings} setSettings={setSettings}

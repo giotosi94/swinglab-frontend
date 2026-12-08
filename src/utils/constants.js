@@ -37,9 +37,15 @@ export const AGENT_INFO = {
 };
 
 export const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Desk' },
-  { id: 'trades', label: 'Libro' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'dashboard', label: '📊 Dashboard' },
+  { id: 'sectors',   label: '🏛 Sectors' },
+  { id: 'stocks',    label: '📈 Stocks' },
+  { id: 'agents',    label: '🤖 Agents' },
+  { id: 'alpaca',    label: '💰 Alpaca' },
+  { id: 'trades',    label: '📋 Trades' },
+  { id: 'settings',  label: '⚙️ Settings' },
+{ id: 'health',    label: '🩺 Salute' },
+{ id: 'guide',     label: '📖 Guide' },
 ];
 
 // 🔧 v2.2 — Default settings aggiornati con APM
