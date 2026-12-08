@@ -160,15 +160,16 @@ export default function PositionTargets() {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))',
                 gap: 6,
                 marginTop: 8,
                 fontSize: 10,
               }}>
                 {[
-                  { l: `T1 (${t1.size_pct || 30}%)`, t: t1, color: '#22c55e' },
-                  { l: `T2 (${t2.size_pct || 30}%)`, t: t2, color: '#eab308' },
-                  { l: `T3 (${t3.size_pct || 25}%)`, t: t3, color: '#f97316' },
+                  { l: t1.label || 'T1', t: t1, color: '#22c55e' },
+                  { l: t2.label || 'T2', t: t2, color: '#eab308' },
+                  { l: t3.label || 'T3', t: t3, color: '#f97316' },
+                  ...(p.targets.moon?.price ? [{ l: p.targets.moon.label || 'Massimi', t: p.targets.moon, color: '#38bdf8' }] : []),
                 ].map((item, i) => (
                   <div key={i} style={{
                     background: item.t.reached ? `${item.color}22` : '#1e293b',
