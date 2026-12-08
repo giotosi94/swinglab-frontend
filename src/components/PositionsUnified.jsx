@@ -3,8 +3,6 @@ import { API } from '../utils/constants';
 import { getSetupBadge } from '../utils/helpers';
 import { fetchPositionsDetail } from '../utils/api';
 
-const TARGET_SIZES = { t1: 30, t2: 30, t3: 25 };
-
 function normalizeLivePrices(payload) {
   const source = payload?.prices || payload?.live_prices || payload?.data || payload || {};
   const map = {};
@@ -184,6 +182,7 @@ export default function PositionsUnified({
             TREND: '#fbbf24',
             SHORT: '#f87171',
             'CRASH DEPLOY': '#fb923c',
+            ADOTTATA: '#94a3b8',
           }[strategy] || '#94a3b8';
           const protectedPosition = !handsOff && stop > 0;
           const setupType = detail.setup_type || asset.setup_type;
@@ -219,7 +218,7 @@ export default function PositionsUnified({
                         {strategy}
                       </span>
                     )}
-                    {setupType && setupType !== 'unknown' && setupType !== 'crash_deploy' && getSetupBadge(setupType)}
+                    {setupType && ['breakout', 'pullback_to_poc', 'ema_bounce', 'oversold_reversal', 'overbought_warning'].includes(setupType) && getSetupBadge(setupType)}
                     <span style={{ color: handsOff ? '#94a3b8' : protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
                       {handsOff ? 'LIBERA' : protectedPosition ? 'PROTETTA' : 'STOP MANCANTE'}
                     </span>
@@ -283,26 +282,27 @@ export default function PositionsUnified({
                 </div>
 
                 {adaptive?.targets && (
-                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${['t1', 't2', 't3', 'moon'].filter((key) => adaptive.targets[key]?.price).length || 3}, 1fr)`, gap: 6, marginTop: 10 }}>
-                    {['t1', 't2', 't3', 'moon'].filter((key) => adaptive.targets[key]?.price).map((key) => {
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(108px, 1fr))', gap: 6, marginTop: 10 }}>
+                    {stop > 0 && (
+                      <div style={{ background: '#0f172a', border: '1px solid #7f1d1d', borderRadius: 7, padding: '6px 8px' }}>
+                        <div style={{ color: '#f87171', fontSize: 10, fontWeight: 800 }}>STOP</div>
+                        <div style={{ color: '#fecaca', fontSize: 11, marginTop: 3 }}>${stop.toFixed(2)}</div>
+                      </div>
+                    )}
+                    {['t1', 't2', 't3', 'moon'].filter((key) => adaptive.targets[key]?.price).map((key, index) => {
                       const item = adaptive.targets[key] || {};
-                      const size = Number(item.size_pct ?? TARGET_SIZES[key] ?? 15);
-
+                      const taken = Boolean(item.taken) || lastTarget >= index + 1;
+                      const name = key === 'moon' ? 'RESTO' : `T${index + 1}`;
                       return (
-                        <div key={key} style={{ background: item.reached ? '#22c55e22' : '#0f172a', border: `1px solid ${item.reached ? '#22c55e55' : '#1e293b'}`, borderRadius: 7, padding: '6px 8px' }}>
+                        <div key={key} style={{ background: taken ? '#22c55e22' : '#0f172a', border: `1px solid ${taken ? '#22c55e55' : '#1e293b'}`, borderRadius: 7, padding: '6px 8px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, gap: 4 }}>
-                            <span style={{ color: item.reached ? '#22c55e' : '#94a3b8', fontWeight: 700 }}>{item.label || key.toUpperCase()}</span>
-                            <span style={{ color: '#64748b' }}>{size}%</span>
+                            <span style={{ color: taken ? '#22c55e' : '#e2e8f0', fontWeight: 800 }}>{name}</span>
+                            <span style={{ color: taken ? '#22c55e' : '#64748b', fontWeight: 700 }}>{taken ? 'PRESO' : 'APERTO'}</span>
                           </div>
                           <div style={{ color: '#cbd5e1', fontSize: 11, marginTop: 3 }}>${Number(item.price || item.target_price || 0).toFixed(2)}</div>
                         </div>
                       );
                     })}
-                  </div>
-                )}
-                {adaptive?.fib_1272 > 0 && (
-                  <div style={{ color: '#64748b', fontSize: 10, marginTop: 6 }}>
-                    Oltre i massimi: Fib 1.272 ${Number(adaptive.fib_1272).toFixed(2)} · Fib 1.618 ${Number(adaptive.fib_1618 || 0).toFixed(2)}
                   </div>
                 )}
               </div>
