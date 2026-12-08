@@ -166,9 +166,9 @@ export default function PositionTargets() {
                 fontSize: 10,
               }}>
                 {[
-                  { l: 'T1 (50%)', t: t1, color: '#22c55e' },
-                  { l: 'T2 (30%)', t: t2, color: '#eab308' },
-                  { l: 'T3 (20%)', t: t3, color: '#f97316' },
+                  { l: `T1 (${t1.size_pct || 30}%)`, t: t1, color: '#22c55e' },
+                  { l: `T2 (${t2.size_pct || 30}%)`, t: t2, color: '#eab308' },
+                  { l: `T3 (${t3.size_pct || 25}%)`, t: t3, color: '#f97316' },
                 ].map((item, i) => (
                   <div key={i} style={{
                     background: item.t.reached ? `${item.color}22` : '#1e293b',
