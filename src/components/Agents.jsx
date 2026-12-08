@@ -41,8 +41,7 @@ function money(value) {
 
 function Kpi({ label, value, color = COLORS.text, hint }) {
   return (
-    <div>
- style={{ ...compactCard, minWidth: 0 }}>
+    <div style={{ ...compactCard, minWidth: 0 }}>
       <div style={{ color: COLORS.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</div>
       <div style={{ color, fontWeight: 800, fontSize: 18, marginTop: 5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</div>
       {hint && <div style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>{hint}</div>}
