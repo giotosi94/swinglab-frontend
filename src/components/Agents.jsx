@@ -13,6 +13,7 @@ import {
   fetchAgentParamHistory,
   fetchAgentGuardrail,
   runAgentRollback,
+  fetchAgentPerformance,
 } from '../utils/api';
 import MlModelsPanel from './MlModelsPanel';
 import { C, PageHeader, Card } from './ui';
@@ -40,7 +41,29 @@ function money(value) {
 
 function Kpi({ label, value, color = COLORS.text, hint }) {
   return (
-    <div style={{ ...compactCard, minWidth: 0 }}>
+    <div>
+      {perf && (perf.macro || perf.max) && (
+        <div style={{ ...panel, padding: 14, marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, marginBottom: 10 }}>Performance agenti (ultimi 90g)</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={compactCard}>
+              <div style={{ color: COLORS.muted, fontSize: 11 }}>Macro</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: (perf.macro?.hit_rate || 0) >= 50 ? COLORS.green : COLORS.amber }}>
+                {perf.macro?.hit_rate ?? '—'}%
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.muted }}>hit rate · avg {perf.macro?.avg_forward_return ?? 0}%</div>
+            </div>
+            <div style={compactCard}>
+              <div style={{ color: COLORS.muted, fontSize: 11 }}>Max</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: (perf.max?.hit_rate || 0) >= 50 ? COLORS.green : COLORS.amber }}>
+                {perf.max?.hit_rate ?? '—'}%
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.muted }}>hit rate · T1 {perf.max?.t1_hit_rate ?? 0}%</div>
+            </div>
+          </div>
+          {perf.computed_at && <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 8 }}>Aggiornato: {new Date(perf.computed_at).toLocaleString('it-IT')}</div>}
+        </div>
+      )} style={{ ...compactCard, minWidth: 0 }}>
       <div style={{ color: COLORS.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</div>
       <div style={{ color, fontWeight: 800, fontSize: 18, marginTop: 5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</div>
       {hint && <div style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>{hint}</div>}
@@ -72,6 +95,10 @@ function Reasoning({ title, text, color }) {
 }
 
 export default function Agents({ agentsStatus, agentsLoading, selectedAgent, setSelectedAgent, agentDecisions, fetchAgentDecisions, fetchAgentsStatus }) {
+  const [perf, setPerf] = useState(null);
+  useEffect(() => {
+    fetchAgentPerformance().then(setPerf).catch(() => {});
+  }, []);
   const [tab, setTab] = useState('overview');
   const [loadingExtra, setLoadingExtra] = useState(true);
   const [apm, setApm] = useState({ status: null, summary: null, history: [] });
