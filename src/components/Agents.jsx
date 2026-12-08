@@ -6,6 +6,7 @@ import {
   fetchApmStatus,
   fetchApmSummary,
   fetchMaxStrategyShadow,
+  fetchMaxShortShadow,
   fetchMaxStrategyRiskShadow,
   fetchMaxStrategyValidation,
   runLearnAll,
@@ -81,6 +82,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
   const [loadingExtra, setLoadingExtra] = useState(true);
   const [apm, setApm] = useState({ status: null, summary: null, history: [] });
   const [maxShadow, setMaxShadow] = useState(null);
+  const [shortShadow, setShortShadow] = useState(null);
   const [riskShadow, setRiskShadow] = useState(null);
   const [validation, setValidation] = useState(null);
   const [validationFilter, setValidationFilter] = useState('ACTIONABLE');
@@ -104,9 +106,9 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
   async function loadExtras() {
     setLoadingExtra(true);
-    const [status, summary, history, alphaShadow, riskSizing, validationData, aParams, pParams, aHist, pHist, guard] = await Promise.all([
+    const [status, summary, history, alphaShadow, riskSizing, validationData, shortData, aParams, pParams, aHist, pHist, guard] = await Promise.all([
       fetchApmStatus(), fetchApmSummary(7), fetchApmHistory(8),
-      fetchMaxStrategyShadow(), fetchMaxStrategyRiskShadow(), fetchMaxStrategyValidation(500),
+      fetchMaxStrategyShadow(), fetchMaxStrategyRiskShadow(), fetchMaxStrategyValidation(500), fetchMaxShortShadow(),
       fetchAgentParams('alpha_strategist'),
       fetchAgentParams('adaptive_position_manager'),
       fetchAgentParamHistory('alpha_strategist', 6),
@@ -115,6 +117,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
     ]);
     setApm({ status, summary, history: history?.decisions || [] });
     setMaxShadow(alphaShadow);
+    setShortShadow(shortData);
     setRiskShadow(riskSizing);
     setValidation(validationData);
     setAlphaParams(aParams?.params || aParams || null);
@@ -454,6 +457,32 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
         </section>
       )}
 
+
+      <section style={{ ...panel, padding: 14, marginBottom: 14, borderLeft: '3px solid #f97316' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <div style={{ fontWeight: 800 }}>Max Short</div>
+          <Badge color={shortShadow?.enabled ? COLORS.green : COLORS.muted}>{shortShadow?.enabled ? 'LIVE' : 'OFF'}</Badge>
+        </div>
+        <div style={{ fontSize: 11, color: COLORS.muted, marginBottom: 10 }}>
+          Mirror di Max su metals e indici. {shortShadow?.count || 0} candidati
+          {shortShadow?.updated_at ? ` · ${formatDate(shortShadow.updated_at)}` : ''}
+        </div>
+        {(shortShadow?.candidates || []).slice(0, 4).map((c) => (
+          <div key={c.ticker} style={{ ...compactCard, marginBottom: 8, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+            <div>
+              <strong>{c.ticker}</strong>
+              <span style={{ color: COLORS.muted, fontSize: 11, marginLeft: 6 }}>{c.short_state} · {c.short_quality}</span>
+            </div>
+            <div style={{ textAlign: 'right', fontSize: 11 }}>
+              <div style={{ color: COLORS.amber }}>{c.short_score}</div>
+              <div style={{ color: COLORS.muted }}>dump {c.dump_score}/5</div>
+            </div>
+          </div>
+        ))}
+        {(!shortShadow?.candidates || shortShadow.candidates.length === 0) && (
+          <div style={{ fontSize: 11, color: COLORS.muted }}>Nessun short attivo. Aspetta dump ≥3 o regime BEAR.</div>
+        )}
+      </section>
       {tab === 'max' && (
         <>
           <Card style={{ marginBottom: 14, padding: 14 }}>

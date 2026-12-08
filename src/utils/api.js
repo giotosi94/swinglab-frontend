@@ -61,6 +61,7 @@ export const fetchApmHistory = (limit = 30) => get(`/api/agents/apm-history?limi
 export const fetchApmStatus = () => get('/api/agents/apm/status');
 export const fetchApmSummary = (days = 7) => get(`/api/agents/apm/summary?days=${days}`);
 export const fetchMaxStrategyShadow = () => get('/api/data/max-strategy-shadow');
+export const fetchMaxShortShadow = () => get('/api/data/max-short-shadow');
 export const fetchMaxStrategyRiskShadow = () => get('/api/data/max-strategy-risk-shadow');
 export const fetchMaxStrategyValidation = (limit = 100) => get(`/api/data/max-strategy-validation?limit=${limit}`);
 export const fetchMarketContext = () => get('/api/data/market-context');
