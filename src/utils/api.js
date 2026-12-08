@@ -71,6 +71,7 @@ export const runLearnAll = (force = false) =>
 export const fetchAgentParams = (name) => get(`/api/agents/${name}/params`);
 export const fetchAgentParamHistory = (name, limit = 12) =>
   get(`/api/agents/${name}/param-history?limit=${limit}`);
+export const fetchAgentsPerf = () => get('/api/agents/performance');
 export const fetchAgentPerformance = (name, limit = 8) =>
   get(`/api/agents/${name}/performance?limit=${limit}`);
 export const runProfessionalReport = () => post('/api/agents/professional-report');

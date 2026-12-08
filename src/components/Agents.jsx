@@ -13,7 +13,7 @@ import {
   fetchAgentParamHistory,
   fetchAgentGuardrail,
   runAgentRollback,
-  fetchAgentPerformance,
+  fetchAgentsPerf,
 } from '../utils/api';
 import MlModelsPanel from './MlModelsPanel';
 import { C, PageHeader, Card } from './ui';
@@ -97,7 +97,7 @@ function Reasoning({ title, text, color }) {
 export default function Agents({ agentsStatus, agentsLoading, selectedAgent, setSelectedAgent, agentDecisions, fetchAgentDecisions, fetchAgentsStatus }) {
   const [perf, setPerf] = useState(null);
   useEffect(() => {
-    fetchAgentPerformance().then(setPerf).catch(() => {});
+    fetchAgentsPerf().then(setPerf).catch(() => {});
   }, []);
   const [tab, setTab] = useState('overview');
   const [loadingExtra, setLoadingExtra] = useState(true);
