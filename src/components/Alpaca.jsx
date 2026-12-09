@@ -15,8 +15,18 @@ export default function Alpaca({
   const [localEquity, setLocalEquity] = useState(null);
 
 
-  // Period P&L calculation
+  const liveEquity = Number(alpacaData?.equity || 0);
+  const dayMove = alpacaData?.daily_pnl != null && liveEquity > 0
+    ? {
+        pnl: Math.round(Number(alpacaData.daily_pnl) * 100) / 100,
+        pnl_pct: Math.round(Number(alpacaData.daily_pnl_pct) * 100) / 100,
+        base: liveEquity - Number(alpacaData.daily_pnl),
+      }
+    : null;
+
+  // Period P&L. 1D is Alpaca's own day: equity now versus yesterday's close.
   const getPeriodPnL = () => {
+    if (selectedPeriod === '1D' && dayMove) return { pnl: dayMove.pnl, pnl_pct: dayMove.pnl_pct };
     const data = equityPeriods[selectedPeriod];
     if (!data || data.length < 2) return { pnl: 0, pnl_pct: 0 };
     const s = data[0]?.equity || 0;
@@ -131,6 +141,46 @@ export default function Alpaca({
 
           {/* Performance Summary */}
           {(() => {
+            if (selectedPeriod === '1D' && dayMove) {
+              const pnl = dayMove.pnl;
+              const pnlPct = dayMove.pnl_pct;
+              const spyReturn = spyData?.total_return || 0;
+              const alpha = pnlPct - spyReturn;
+              const eqColor = pnl >= 0 ? '#22c55e' : '#ef4444';
+              return (
+                <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div>
+                    <span style={{ fontSize: 10, color: '#64748b' }}>SwingLab · chiusura di ieri</span>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: eqColor }}>
+                      {pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%
+                    </div>
+                    <span style={{ fontSize: 11, color: eqColor }}>
+                      {pnl >= 0 ? '+' : ''}${pnl.toFixed(0)}
+                    </span>
+                  </div>
+                  {spyData && showBenchmark && (
+                    <div>
+                      <span style={{ fontSize: 10, color: '#64748b' }}>SPY</span>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: spyReturn >= 0 ? '#22c55e80' : '#ef444480' }}>
+                        {spyReturn >= 0 ? '+' : ''}{spyReturn.toFixed(2)}%
+                      </div>
+                    </div>
+                  )}
+                  {spyData && showBenchmark && (
+                    <div style={{
+                      padding: '4px 10px', borderRadius: 8,
+                      background: alpha >= 0 ? '#22c55e20' : '#ef444420',
+                      border: `1px solid ${alpha >= 0 ? '#22c55e40' : '#ef444440'}`,
+                    }}>
+                      <span style={{ fontSize: 10, color: '#64748b' }}>Alpha</span>
+                      <div style={{ fontSize: 16, fontWeight: 800, color: alpha >= 0 ? '#22c55e' : '#ef4444' }}>
+                        {alpha >= 0 ? '+' : ''}{alpha.toFixed(2)}%
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
             const data = equityPeriods[selectedPeriod] || [];
             if (data.length < 2) return null;
             const startEq = data[0]?.equity || 0;
@@ -183,7 +233,29 @@ export default function Alpaca({
           {equityPeriods[selectedPeriod] && (
             <ResponsiveContainer width="100%" height={250}>
               <AreaChart data={(() => {
-                const eqData = (selectedPeriod === '1D' && localEquity && localEquity.length >= 1) ? localEquity : (equityPeriods[selectedPeriod] || []);
+                const history = equityPeriods[selectedPeriod] || [];
+                if (selectedPeriod === '1D' && dayMove && dayMove.base > 0) {
+                  const start = Number(history[0]?.date || 0);
+                  const rows = [];
+                  history.forEach((point) => {
+                    rows.push({
+                      date: Number(point.date),
+                      swinglab: parseFloat((((point.equity - dayMove.base) / dayMove.base) * 100).toFixed(2)),
+                    });
+                  });
+                  (localEquity || []).forEach((point) => {
+                    const stamp = Number(point.date);
+                    if (start && stamp < start) return;
+                    rows.push({
+                      date: stamp,
+                      swinglab: parseFloat((((point.equity - dayMove.base) / dayMove.base) * 100).toFixed(2)),
+                    });
+                  });
+                  rows.push({ date: Math.floor(Date.now() / 1000), swinglab: dayMove.pnl_pct });
+                  rows.sort((a, b) => a.date - b.date);
+                  return rows;
+                }
+                const eqData = history;
                 if (!eqData.length) return [];
                 const startEq = eqData[0]?.equity || 100000;
                 const spyByDate = {};
