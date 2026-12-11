@@ -8,6 +8,7 @@ import {
   runProfessionalReport,
   fetchMarketBrief,
   runMarketBrief,
+  fetchMacroLive,
 } from '../utils/api';
 import { C, Card, Header, Pill, Metric, Button, EmptyState } from './ui';
 
@@ -62,6 +63,37 @@ function parseDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+function formatRome(value) {
+  const date = parseDate(value);
+  if (!date) return null;
+  return date.toLocaleString('it-IT', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'Europe/Rome',
+  });
+}
+
+const MACRO_ORDER = ['SPY', 'QQQ', 'IWM', 'DIA', 'RSP', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'VXX'];
+
+function macroRows(live, stored) {
+  if (live?.quotes?.length) return live.quotes;
+  return MACRO_ORDER
+    .map((symbol) => {
+      const doc = stored?.[symbol];
+      if (!doc?.price) return null;
+      return {
+        symbol,
+        price: doc.price,
+        change_pct: doc.change_pct,
+        trade_time: doc.updated_at,
+        stale: false,
+      };
+    })
+    .filter(Boolean);
+}
+
 export default function Dashboard({
   marketData,
   assets,
@@ -86,6 +118,22 @@ export default function Dashboard({
   const [mbBusy, setMbBusy] = useState(false);
   const [mbMsg, setMbMsg] = useState(null);
   const [briefTab, setBriefTab] = useState('desk');
+  const [macroLive, setMacroLive] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadMacro() {
+      const live = await fetchMacroLive();
+      if (!alive || !live?.quotes?.length) return;
+      setMacroLive(live);
+    }
+    loadMacro();
+    const timer = setInterval(loadMacro, 45000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -223,6 +271,10 @@ export default function Dashboard({
     ? positions.reduce((sum, p) => sum + Number(p.unrealized_pl || 0), 0)
     : 0;
 
+  const quotes = macroRows(macroLive, marketData);
+  const macroStamp = formatRome(macroLive?.updated_at || quotes[0]?.trade_time);
+  const macroFetched = formatRome(macroLive?.fetched_at);
+
   return (
     <div style={{ color: C.text, paddingBottom: 40 }}>
       <Card
@@ -303,6 +355,47 @@ export default function Dashboard({
           </div>
         )}
       </Card>
+
+      {quotes.length > 0 && (
+        <Card style={{ marginBottom: 14 }}>
+          <Header
+            eyebrow="Macro"
+            title="Prezzi live"
+            right={macroStamp ? `Ultimo trade ${macroStamp}` : 'In attesa'}
+          />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 8 }}>
+            {quotes.map((q) => {
+              const change = Number(q.change_pct || 0);
+              const up = change >= 0;
+              return (
+                <div
+                  key={q.symbol}
+                  style={{
+                    padding: '10px 10px 8px',
+                    borderRadius: 12,
+                    background: 'rgba(15,23,42,.65)',
+                    border: `1px solid ${q.stale ? 'rgba(245,158,11,.35)' : C.border}`,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 0.4 }}>{q.symbol}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: up ? C.green : C.red }}>
+                      {up ? '+' : ''}{change.toFixed(2)}%
+                    </span>
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, letterSpacing: -0.3 }}>
+                    {Number(q.price).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
+            {macroFetched ? `Letto alle ${macroFetched}` : 'Dati da market regime'}
+            {quotes.some((q) => q.stale) ? ' · un prezzo è fermo' : ''}
+          </div>
+        </Card>
+      )}
 
       {learnStrip && (
         <div

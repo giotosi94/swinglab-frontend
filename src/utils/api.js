@@ -26,6 +26,7 @@ async function post(path, body = null) {
 }
 
 export const fetchMarket = () => get('/api/data/market');
+export const fetchMacroLive = () => get('/api/data/macro-live');
 export const fetchEquityHistory = () => get('/api/data/alpaca/history');
 export const fetchEquitySnapshots = (hours = 24) => get(`/api/data/alpaca/equity-snapshots?hours=${hours}`);
 export const fetchLivePrices = () => get('/api/data/live');
