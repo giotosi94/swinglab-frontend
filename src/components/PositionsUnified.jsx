@@ -41,30 +41,30 @@ export default function PositionsUnified({
 
     async function loadDetails() {
       try {
-        const [detailData, targetsResponse] = await Promise.all([
-          fetchPositionsDetail(),
-          fetch(`${API}/api/agents/apm/position-targets`).then((response) => response.json()),
-        ]);
-
+        const detailData = await fetchPositionsDetail();
         if (!active) return;
-
         if (detailData?.positions) {
           const detailMap = {};
           detailData.positions.forEach((position) => {
             detailMap[position.ticker] = position;
           });
           setPositionsDetail(detailMap);
+          setUpdatedAt(new Date());
         }
 
-        if (targetsResponse?.positions) {
-          const targetsMap = {};
-          targetsResponse.positions.forEach((position) => {
-            targetsMap[position.ticker] = position;
-          });
-          setAdaptiveTargets(targetsMap);
+        try {
+          const targetsResponse = await fetch(`${API}/api/agents/apm/position-targets`).then((response) => response.json());
+          if (!active) return;
+          if (targetsResponse?.positions) {
+            const targetsMap = {};
+            targetsResponse.positions.forEach((position) => {
+              targetsMap[position.ticker] = position;
+            });
+            setAdaptiveTargets(targetsMap);
+          }
+        } catch (error) {
+          console.error('APM targets load failed', error);
         }
-
-        setUpdatedAt(new Date());
       } catch (error) {
         console.error('Positions load failed', error);
       }
@@ -184,7 +184,9 @@ export default function PositionsUnified({
             'CRASH DEPLOY': '#fb923c',
             ADOTTATA: '#94a3b8',
           }[strategy] || '#94a3b8';
+          const detailLoaded = Boolean(positionsDetail[ticker]);
           const protectedPosition = !handsOff && stop > 0;
+          const stopLabel = handsOff ? 'LIBERA' : !detailLoaded ? '...' : protectedPosition ? 'PROTETTA' : 'STOP MANCANTE';
           const setupType = detail.setup_type || asset.setup_type;
           const canOpenStock = Boolean(onLoadFullStock || setSelectedStock || setView);
 
@@ -219,8 +221,8 @@ export default function PositionsUnified({
                       </span>
                     )}
                     {setupType && ['breakout', 'pullback_to_poc', 'ema_bounce', 'oversold_reversal', 'overbought_warning'].includes(setupType) && getSetupBadge(setupType)}
-                    <span style={{ color: handsOff ? '#94a3b8' : protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
-                      {handsOff ? 'LIBERA' : protectedPosition ? 'PROTETTA' : 'STOP MANCANTE'}
+                    <span style={{ color: handsOff || !detailLoaded ? '#94a3b8' : protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
+                      {stopLabel}
                     </span>
                     {(detail.where_we_are?.line || asset.where_we_are?.line) && (
                       <span style={{ color: '#cbd5e1', fontSize: 11, fontWeight: 600 }}>
