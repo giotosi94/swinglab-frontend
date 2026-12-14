@@ -188,6 +188,20 @@ export default function AgentFloor({
             color="#c084fc"
           />
         </div>
+        {(perf?.executed?.books || []).length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <div style={{ color: C.muted, fontSize: 11, fontWeight: 800, letterSpacing: 1.2, marginBottom: 8 }}>OPERAZIONI CHIUSE</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+              {perf.executed.books.map((book) => (
+                <div key={book.agent} style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(148,163,184,0.16)', borderRadius: 12, padding: '10px 12px' }}>
+                  <div style={{ fontWeight: 800, fontSize: 13 }}>{book.agent || 'N/D'}</div>
+                  <div style={{ color: book.win_rate >= 50 ? '#34d399' : '#f87171', fontWeight: 800, fontSize: 16, marginTop: 4 }}>{book.win_rate}%</div>
+                  <div style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{book.trades} trade · medio {book.avg_pnl_pct}% · {book.total_pnl_dollar >= 0 ? '+' : ''}${book.total_pnl_dollar}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div style={{ display: 'grid', gap: 0, marginTop: 14 }}>
