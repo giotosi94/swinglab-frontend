@@ -163,34 +163,10 @@ export default function AgentFloor({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 18 }}>
-          <Stat
-            label="Macro"
-            value={macro ? `${macro.hit}%` : '—'}
-            hint={macro ? `${macro.n} letture di regime` : 'Hit rate del regime, non ancora calcolato'}
-            color={macro && macro.hit >= 50 ? '#34d399' : '#f8fafc'}
-          />
-          <Stat
-            label="Max"
-            value={max ? `${max.hit}%` : '—'}
-            hint={max ? `T1 preso ${max.t1 ?? '—'}% · ${max.n} piani` : 'Hit rate dei piani Max, non ancora calcolato'}
-            color={max && max.hit >= 50 ? '#34d399' : '#f8fafc'}
-          />
-          <Stat
-            label="Alpha"
-            value={wr == null ? '—' : `${wr}%`}
-            hint="Win rate di base, prima che il learning muova le soglie"
-          />
-          <Stat
-            label="APM"
-            value={apmActions == null ? '—' : String(apmActions)}
-            hint="Azioni vere negli ultimi 7 giorni"
-            color="#c084fc"
-          />
-        </div>
         {(perf?.executed?.books || []).length > 0 && (
-          <div style={{ marginTop: 16 }}>
-            <div style={{ color: C.muted, fontSize: 11, fontWeight: 800, letterSpacing: 1.2, marginBottom: 8 }}>OPERAZIONI CHIUSE</div>
+          <div style={{ marginTop: 18 }}>
+            <div style={{ color: C.muted, fontSize: 11, fontWeight: 800, letterSpacing: 1.2 }}>OPERAZIONI CHIUSE</div>
+            <div style={{ color: C.muted, fontSize: 12, margin: '4px 0 10px' }}>Vendite vere degli ultimi 90 giorni. Non è un hit rate di regime: è il risultato dei trade eseguiti, divisi per chi li ha aperti.</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
               {perf.executed.books.map((book) => (
                 <div key={book.agent} style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(148,163,184,0.16)', borderRadius: 12, padding: '10px 12px' }}>
