@@ -3,7 +3,6 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
 } from 'recharts';
 import { fetchBenchmark, fetchEquitySnapshots } from '../utils/api';
-import ApmActions from './ApmActions';
 import PositionsUnified from './PositionsUnified';
 import { C, Card, Metric, PageHeader } from './ui';
 
@@ -313,9 +312,6 @@ export default function Alpaca({
           </div>
         </Card>
       )}
-
-      {/* ===== 🆕 v4.0 — APM Actions Widget ===== */}
-      <ApmActions />
 
       {/* ===== v4.6 Unified Positions with Adaptive Targets ===== */}
       <PositionsUnified alpacaData={alpacaData} assets={assets} />
