@@ -158,7 +158,7 @@ export default function AgentFloor({
                 fontWeight: 700,
               }}
             >
-              {busy ? 'Sto calcolando…' : 'Ricalcola i 90 giorni'}
+              {busy ? 'Sto calcolando…' : 'Ricalcola tutto'}
             </button>
           </div>
         </div>
@@ -166,7 +166,7 @@ export default function AgentFloor({
         {(perf?.executed?.books || []).length > 0 && (
           <div style={{ marginTop: 18 }}>
             <div style={{ color: C.muted, fontSize: 11, fontWeight: 800, letterSpacing: 1.2 }}>OPERAZIONI CHIUSE</div>
-            <div style={{ color: C.muted, fontSize: 12, margin: '4px 0 10px' }}>Vendite vere degli ultimi 90 giorni. Non è un hit rate di regime: è il risultato dei trade eseguiti, divisi per chi li ha aperti.</div>
+            <div style={{ color: C.muted, fontSize: 12, margin: '4px 0 10px' }}>Tutte le vendite chiuse salvate in Mongo. Non è un hit rate di regime: è il risultato dei trade eseguiti, divisi per chi li ha aperti.</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
               {perf.executed.books.map((book) => (
                 <div key={book.agent} style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(148,163,184,0.16)', borderRadius: 12, padding: '10px 12px' }}>
