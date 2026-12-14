@@ -356,7 +356,9 @@ export default function Alpaca({
       {alpacaData.orders?.length > 0 && (
         <div>
           <h3>Orders</h3>
-          {alpacaData.orders.slice(0, 20).map((o) => {
+          {alpacaData.orders
+            .filter((o) => o.status !== 'canceled' && o.status !== 'cancelled')
+            .slice(0, 20).map((o) => {
             const sc = getStatusColor(o.status);
             return (
               <div key={o.id} style={{ marginBottom: 8 }}>
