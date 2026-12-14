@@ -282,9 +282,14 @@ export default function Alpaca({
                 />
                 <Tooltip
                   contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8, fontSize: 11 }}
+                  labelFormatter={(val) => {
+                    const num = Number(val);
+                    if (num > 1000000000) return new Date(num * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    return val;
+                  }}
                   formatter={(value, name) => {
-                    if (name === 'swinglab') return [`${value}%`, '📈 SwingLab'];
-                    if (name === 'spy') return [`${value}%`, '📊 SPY'];
+                    if (name === 'swinglab') return [`${value}%`, 'SwingLab'];
+                    if (name === 'spy') return [`${value}%`, 'SPY'];
                     return [value, name];
                   }}
                 />
