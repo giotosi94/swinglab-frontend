@@ -222,6 +222,11 @@ export default function PositionsUnified({
                     <span style={{ color: handsOff ? '#94a3b8' : protectedPosition ? '#22c55e' : '#ef4444', fontSize: 10, fontWeight: 700 }}>
                       {handsOff ? 'LIBERA' : protectedPosition ? 'PROTETTA' : 'STOP MANCANTE'}
                     </span>
+                    {(detail.where_we_are?.line || asset.where_we_are?.line) && (
+                      <span style={{ color: '#cbd5e1', fontSize: 11, fontWeight: 600 }}>
+                        {detail.where_we_are?.line || asset.where_we_are?.line}
+                      </span>
+                    )}
                     {detail.apm_managed && (
                       <span style={{ color: '#a78bfa', background: '#8b5cf622', border: '1px solid #8b5cf644', borderRadius: 10, padding: '2px 7px', fontSize: 9, fontWeight: 700 }}>
                         APM T{lastTarget}
