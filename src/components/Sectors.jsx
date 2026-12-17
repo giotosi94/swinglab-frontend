@@ -80,6 +80,7 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
   const [period, setPeriod] = useState(63);
   const [relativeData, setRelativeData] = useState(null);
   const [breadthData, setBreadthData] = useState(null);
+  const [highLow, setHighLow] = useState(null);
   const [chartMode, setChartMode] = useState('relative');
   const [showMethodology, setShowMethodology] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -164,6 +165,16 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
       controller.abort();
     };
   }, [chartMode, breadthData]);
+
+  useEffect(() => {
+    if (chartMode !== 'highlow' || highLow) return undefined;
+    let cancelled = false;
+    fetch(`${API_URL}/api/data/high-low/series`)
+      .then((res) => res.json())
+      .then((data) => { if (!cancelled) setHighLow(data); })
+      .catch(() => { if (!cancelled) setHighLow({ series: [] }); });
+    return () => { cancelled = true; };
+  }, [chartMode, highLow]);
 
   const projectionOn = Boolean(relativeData?.projection_available) && showToday;
   const spyToday = relativeData?.spy_intraday_move_pct;
@@ -299,6 +310,7 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
       <div style={{ display: 'flex', gap: 7, marginBottom: 12, flexWrap: 'wrap' }}>
         <button onClick={() => setChartMode('relative')} style={{ ...smallButtonStyle, background: chartMode === 'relative' ? '#2563eb' : '#1e293b', color: chartMode === 'relative' ? '#fff' : '#94a3b8' }}>Forza vs SPY</button>
         <button onClick={() => setChartMode('breadth')} style={{ ...smallButtonStyle, background: chartMode === 'breadth' ? '#7c3aed' : '#1e293b', color: chartMode === 'breadth' ? '#fff' : '#94a3b8' }}>Sector Bottom Breadth</button>
+        <button onClick={() => setChartMode('highlow')} style={{ ...smallButtonStyle, background: chartMode === 'highlow' ? '#059669' : '#1e293b', color: chartMode === 'highlow' ? '#fff' : '#94a3b8' }}>High-Low</button>
       </div>
 
       <Card style={{ marginBottom: 16, display: chartMode === 'relative' ? 'block' : 'none' }}>
@@ -492,6 +504,27 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
           {projectionOn && <span style={{ color: '#fbbf24' }}> Tratteggio: seduta del {relativeData?.today} ancora in corso.</span>}
         </div>
       </Card>
+
+
+      {chartMode === 'highlow' && <Card style={{ marginBottom: 16 }}>
+        <div style={{ color: '#f8fafc', fontWeight: 800, fontSize: 16 }}>High-Low</div>
+        <div style={{ color: '#64748b', fontSize: 11, margin: '3px 0 12px' }}>Nuovi massimi meno nuovi minimi a 252 giorni, sull'universo. Sotto la fascia rossa è un bottom.</div>
+        {(highLow?.series || []).length === 0 ? (
+          <div style={{ color: '#94a3b8', fontSize: 12 }}>Nessuna serie ancora. Apri il calcolo dello storico, poi ricarica.</div>
+        ) : (
+          <ResponsiveContainer width="100%" height={280}>
+            <AreaChart data={highLow.series}>
+              <CartesianGrid stroke="#1e293b" />
+              <XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 10 }} minTickGap={40} />
+              <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
+              <Tooltip />
+              <ReferenceLine y={0} stroke="#64748b" />
+              <ReferenceLine y={highLow.bottom_band || -40} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'Bottom', fill: '#f87171', fontSize: 10 }} />
+              <Area type="monotone" dataKey="hl" name="High-Low" stroke="#34d399" fill="#34d39933" />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
+      </Card>}
 
       {chartMode === 'breadth' && <Card style={{ marginBottom: 16 }}>}
         <div style={{ color: '#f8fafc', fontWeight: 800, fontSize: 16 }}>Partecipazione interna e potenziale bottom settoriale</div>
