@@ -140,7 +140,7 @@ export default function Stocks({
         <div>
           <PageHeader eyebrow="Scanner" title="Titoli" />
           <div style={{ color: '#64748b', fontSize: 11, marginTop: 4 }}>
-            Universo 300 · Max Strategy in Shadow Mode · ordini Max OFF
+            Universo {stats.total} · Max Strategy in Shadow Mode · ordini Max OFF
           </div>
         </div>
 

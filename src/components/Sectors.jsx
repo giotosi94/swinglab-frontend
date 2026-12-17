@@ -307,6 +307,7 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
   return (
     <div>
       <PageHeader eyebrow="Mercato" title="Settori" />
+      <div style={{ color: "#64748b", fontSize: 11, margin: "-6px 0 12px" }}>{(sectors || []).length ? `${(sectors || []).length} settori` : ""} · universo in Titoli</div>
       <div style={{ display: 'flex', gap: 7, marginBottom: 12, flexWrap: 'wrap' }}>
         <button onClick={() => setChartMode('relative')} style={{ ...smallButtonStyle, background: chartMode === 'relative' ? '#2563eb' : '#1e293b', color: chartMode === 'relative' ? '#fff' : '#94a3b8' }}>Forza vs SPY</button>
         <button onClick={() => setChartMode('breadth')} style={{ ...smallButtonStyle, background: chartMode === 'breadth' ? '#7c3aed' : '#1e293b', color: chartMode === 'breadth' ? '#fff' : '#94a3b8' }}>Sector Bottom Breadth</button>

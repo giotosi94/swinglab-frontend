@@ -131,7 +131,7 @@ function App() {
 
   const refreshStockOverview = useCallback(async () => {
     setStockAssetsLoading(true);
-    const data = await api.fetchAssetsOverview(305);
+    const data = await api.fetchAssetsOverview(500);
     if (mountedRef.current && Array.isArray(data)) setStockAssets(data);
     if (mountedRef.current) setStockAssetsLoading(false);
   }, []);
