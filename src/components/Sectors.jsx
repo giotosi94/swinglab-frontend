@@ -651,58 +651,6 @@ export default function Sectors({ sectors, setSelectedSector, setView }) {
         </Card>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
-        {[...sectors]
-          .sort((a, b) => b.composite_score - a.composite_score)
-          .map((sector) => (
-            <div
-              key={sector.code}
-              onClick={() => {
-                setSelectedSector(sector.code);
-                setView('stocks');
-              }}
-              style={{ background: C.panel, borderRadius: 16, padding: 14, cursor: 'pointer', border: `1px solid ${C.border}`, boxShadow: '0 8px 24px rgba(0,0,0,.18)' }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ fontWeight: 700 }}>{sector.code}</span>
-                <span style={{ color: getScoreColor(sector.composite_score), fontWeight: 700 }}>{sector.composite_score?.toFixed(1)}</span>
-              </div>
-
-              <div style={{ color: '#64748b', fontSize: 12 }}>{sector.name}</div>
-
-              <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
-                ${sector.price} | RSI {sector.rsi} | Str {sector.strength_score >= 0 ? '+' : ''}{sector.strength_score?.toFixed(1)}
-              </div>
-
-              <div style={{ fontSize: 9, color: '#475569', marginTop: 4 }}>
-                {sector.updated_at
-                  ? new Date(sector.updated_at.endsWith('Z') ? sector.updated_at : `${sector.updated_at}Z`).toLocaleString('it-IT', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    timeZone: 'Europe/Rome',
-                  })
-                  : 'N/D'}
-              </div>
-
-              {sector.history && (
-                <ResponsiveContainer width="100%" height={40}>
-                  <AreaChart data={sector.history.slice(-30)}>
-                    <Area
-                      type="monotone"
-                      dataKey="close"
-                      stroke={sector.composite_score >= 50 ? '#22c55e' : '#ef4444'}
-                      fill={sector.composite_score >= 50 ? '#22c55e' : '#ef4444'}
-                      fillOpacity={0.1}
-                      strokeWidth={1.5}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-          ))}
-      </div>
     </div>
   );
 }
