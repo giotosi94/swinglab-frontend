@@ -11,6 +11,24 @@ export default function Settings({ settings, setSettings, saveSettings, settings
       <PageHeader eyebrow="Configurazione" title="Settings" />
       <TradingChannels />
 
+      <div style={{ background: '#0f172a', border: '1px solid rgba(148,163,184,0.12)', borderRadius: 16, padding: 16, marginBottom: 16, display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+        <div>
+          <div style={{ fontWeight: 800, color: '#f1f5f9' }}>High-Low</div>
+          <div style={{ color: '#94a3b8', fontSize: 12, marginTop: 4 }}>Nuovi massimi meno nuovi minimi sull'universo. Spento non cambia nulla. Acceso scrive lo stato e può mandare l'alert in fascia.</div>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            const next = !settings?.high_low_enabled;
+            setSettings((prev) => ({ ...prev, high_low_enabled: next }));
+            await saveSettings({ high_low_enabled: next });
+          }}
+          style={{ background: settings?.high_low_enabled ? '#34d399' : '#1e293b', color: settings?.high_low_enabled ? '#052e1a' : '#94a3b8', border: '1px solid rgba(148,163,184,0.25)', borderRadius: 999, padding: '10px 16px', fontWeight: 800, cursor: 'pointer' }}
+        >
+          {settings?.high_low_enabled ? 'Acceso' : 'Spento'}
+        </button>
+      </div>
+
       <div style={{
         background: '#0f172a',
         border: '1px solid rgba(148,163,184,0.12)',
@@ -61,7 +79,7 @@ export default function Settings({ settings, setSettings, saveSettings, settings
           <div style={{ padding: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               {Object.entries(settings || {}).map(([key, value]) => {
-                if (key === '_id' || key === 'starting_capital' || key === 'active_preset') return null;
+                if (key === '_id' || key === 'starting_capital' || key === 'active_preset' || key === 'high_low_enabled') return null;
                 return (
                   <div key={key} style={{ background: '#1e293b', padding: 10, borderRadius: 6 }}>
                     <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 4 }}>
