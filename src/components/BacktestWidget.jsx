@@ -330,6 +330,10 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={parkSpy} onChange={(event) => setParkSpy(event.target.checked)} />
               Liquidita' in SPY in regime BULL
             </label>
+            <label style={toggleStyle}>
+              <input type="checkbox" checked={alphaOn} onChange={(event) => setAlphaOn(event.target.checked)} />
+              Alpha acceso. Spegnilo per misurare solo Max.
+            </label>
             <label style={{ ...toggleStyle, color: "#f59e0b", fontWeight: 700, opacity: scanDone ? 1 : 0.5 }}>
               <input type="checkbox" checked={maxStrategy} disabled={!scanDone && !maxStrategy} onChange={(event) => setMaxStrategy(event.target.checked)} />
               Max Strategy point-in-time. Target del grafico di quel titolo, dal più vicino. Senza 4H storico.
