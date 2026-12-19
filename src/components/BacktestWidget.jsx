@@ -379,6 +379,22 @@ export default function BacktestWidget() {
         </p>
       )}
       {result?.error && <p style={{ color: "#f87171", fontSize: 13 }}>{result.error}</p>}
+      {result?.sector_study && (
+        <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
+          <h4 style={{ margin: "0 0 8px", fontSize: 13, color: "#94a3b8" }}>Bottom di settore e inferno</h4>
+          <p style={{ margin: "0 0 8px", fontSize: 11, color: "#cbd5e1" }}>
+            SPY {Number(result.sector_study.spy_pct || 0).toFixed(1)}% · QQQ {Number(result.sector_study.qqq_pct || 0).toFixed(1)}% · RSP {Number(result.sector_study.rsp_pct || 0).toFixed(1)}%. {result.sector_study.note}
+          </p>
+          {(result.sector_study.sectors || []).map((row) => (
+            <div key={row.sector} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: "#cbd5e1", padding: "4px 0", borderBottom: "1px solid #1e293b" }}>
+              <span>{row.sector}</span>
+              <span>{row.bottom_weeks} sett. in bottom · {row.hell} all'inferno</span>
+              <span>Tu {Number(row.pnl || 0) >= 0 ? "+" : ""}${Number(row.pnl || 0).toLocaleString()} · {row.trades}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {Array.isArray(result?.sector_breakdown) && result.sector_breakdown.length > 0 && (
         <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
           <h4 style={{ margin: "0 0 8px", fontSize: 13, color: "#94a3b8" }}>Dove sono andati i soldi</h4>
