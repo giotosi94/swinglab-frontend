@@ -112,10 +112,11 @@ export default function SystemHealth() {
         <div style={{ background: "#0f172a", borderRadius: 10, padding: 16, marginBottom: 16, border: "1px solid #1e293b" }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: "#e2e8f0", marginBottom: 8 }}>Clock · cron e pipeline</div>
           <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.7 }}>
-            Pipeline: {health.jobs.pipeline?.hours_ago ?? "n/d"}h fa<br />
-            Scheduler interno: tick ogni {health.jobs.scheduler?.tick_minutes || 15} min · sessione {health.jobs.scheduler?.session || "n/d"}<br />
-            Backfill: {health.jobs.backfill?.status || "idle"}
-            {health.jobs.backfill?.total ? ` · ${health.jobs.backfill.processed || 0}/${health.jobs.backfill.total}` : ""}
+            Tick: {health.jobs.desk?.tick_min_ago ?? "n/d"} min fa · sessione {health.jobs.scheduler?.session || "n/d"}<br />
+            Settori e macro: {health.jobs.desk?.sectors_at ? new Date(health.jobs.desk.sectors_at).toLocaleTimeString() : "mai"}<br />
+            Stock refresh: {health.jobs.desk?.stocks_day || "mai"}<br />
+            Brief: {health.jobs.desk?.brief_day || "mai"} · Report: {health.jobs.desk?.report_day || "mai"}<br />
+            Pipeline: {health.jobs.pipeline?.hours_ago ?? "n/d"}h fa
           </div>
         </div>
       )}
