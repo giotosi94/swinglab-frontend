@@ -163,6 +163,11 @@ export default function AgentFloor({
           </div>
         </div>
 
+        {max && (
+          <div style={{ marginTop: 14, color: C.muted, fontSize: 12 }}>
+            Piani Max partiti: {max.n} · hit {max.hit}% · medio {max.avg}% · T1 {max.t1}%
+          </div>
+        )}
         {(perf?.executed?.books || []).length > 0 && (
           <div style={{ marginTop: 18 }}>
             <div style={{ color: C.muted, fontSize: 11, fontWeight: 800, letterSpacing: 1.2 }}>OPERAZIONI CHIUSE</div>

@@ -10,6 +10,7 @@ import {
   runMarketBrief,
   fetchMacroLive,
 } from '../utils/api';
+import { API_URL } from '../utils/constants';
 import { C, Card, Header, Pill, Metric, Button, EmptyState } from './ui';
 
 const REGIME_EXPLAIN = {
@@ -109,6 +110,7 @@ export default function Dashboard({
   trendPredictions,
 }) {
   const [ctx, setCtx] = useState(null);
+  const [highLow, setHighLow] = useState(null);
   const [maxShadow, setMaxShadow] = useState(null);
   const [validation, setValidation] = useState(null);
   const [learnStrip, setLearnStrip] = useState(null);
@@ -225,6 +227,16 @@ export default function Dashboard({
   const ps = agentsStatus?.pipeline_state;
   const brain = agentsStatus?.shared_brain?.market || {};
   const market = { ...(ps?.market || {}), ...brain };
+
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_URL}/api/data/high-low`)
+      .then((res) => res.json())
+      .then((data) => { if (!cancelled) setHighLow(data); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const regime = ctx?.regime || market.regime || 'NEUTRAL';
   const detail = ctx?.regime_detail || market.regime_detail || regime;
@@ -357,6 +369,13 @@ export default function Dashboard({
       </Card>
 
       {quotes.length > 0 && (
+        
+        {highLow?.hl != null && (
+          <div style={{ marginTop: 12, fontSize: 12, color: C.muted }}>
+            High-Low {highLow.hl} · {highLow.new_highs} massimi / {highLow.new_lows} minimi · {highLow.in_bottom_band ? 'in fascia bottom' : 'fuori fascia'} · {highLow.enabled ? 'acceso' : 'spento'}
+          </div>
+        )}
+
         <Card style={{ marginBottom: 14 }}>
           <Header
             eyebrow="Macro"
@@ -385,6 +404,9 @@ export default function Dashboard({
                   </div>
                   <div style={{ marginTop: 4, fontSize: 16, fontWeight: 800, letterSpacing: -0.3 }}>
                     {Number(q.price).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 9, color: C.muted, letterSpacing: 0.4 }}>
+                    {['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
                   </div>
                 </div>
               );
