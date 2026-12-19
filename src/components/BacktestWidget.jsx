@@ -5,6 +5,7 @@ import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, 
 export default function BacktestWidget() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [pastRuns, setPastRuns] = useState([]);
   const [showLab, setShowLab] = useState(false);
   const [days, setDays] = useState(180);
   const [usePreset, setUsePreset] = useState(true);
@@ -77,6 +78,7 @@ export default function BacktestWidget() {
       if (job.status === "done") {
         setResult(job.result);
         setLoading(false);
+        fetch(`${API_URL}/api/data/backtest/results`).then(r => r.json()).then(d => setPastRuns(d.results || [])).catch(() => {});
         return;
       }
       if (job.status === "error" || job.status === "not_found") {
@@ -191,11 +193,13 @@ export default function BacktestWidget() {
     date: point.date,
     equity: point.equity,
     spy: point.spy_equity ?? null,
+    qqq: point.qqq_equity ?? null,
   }));
 
   const metrics = result ? [
     { label: "Total Return", value: `${Number(metricsData.total_return_pct || 0).toFixed(2)}%`, good: Number(metricsData.total_return_pct || 0) > 0 },
     { label: "Alpha vs SPY", value: `${Number(benchmark.alpha || 0).toFixed(2)}%`, good: Number(benchmark.alpha || 0) > 0 },
+    { label: "Alpha vs QQQ", value: `${Number(benchmark.alpha_vs_qqq || 0).toFixed(2)}%`, good: Number(benchmark.alpha_vs_qqq || 0) > 0 },
     { label: "Profit Factor", value: Number(metricsData.profit_factor || 0).toFixed(2), good: Number(metricsData.profit_factor || 0) > 1 },
     { label: "Sharpe", value: Number(metricsData.sharpe_ratio || 0).toFixed(2), good: Number(metricsData.sharpe_ratio || 0) > 1 },
     { label: "Max Drawdown", value: `${Number(metricsData.max_drawdown_pct || 0).toFixed(2)}%`, good: Number(metricsData.max_drawdown_pct || 0) < 10 },
@@ -361,10 +365,26 @@ export default function BacktestWidget() {
 
       {loading && (
         <p style={{ color: "#94a3b8", fontSize: 13 }}>
-          Simulazione in background{jobStatus?.status ? ` (${jobStatus.status})` : ""}{jobStatus?.elapsed_s != null ? `, ${jobStatus.elapsed_s}s` : ""}. Puoi cambiare pagina: il risultato resta disponibile.
+          Simulazione in background{jobStatus?.status ? ` (${jobStatus.status})` : ""}.
+          {jobStatus?.elapsed_s != null ? ` Passati ${Math.round(jobStatus.elapsed_s)}s.` : ""}
+          {jobStatus?.progress?.pct != null ? ` Avanzamento ${jobStatus.progress.pct}%.` : ""}
+          {jobStatus?.eta_s != null ? ` Mancano circa ${Math.round(jobStatus.eta_s)}s.` : ""}
+          Puoi cambiare pagina: il risultato resta disponibile.
         </p>
       )}
       {result?.error && <p style={{ color: "#f87171", fontSize: 13 }}>{result.error}</p>}
+      {pastRuns.length > 0 && (
+        <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
+          <h4 style={{ margin: "0 0 8px", fontSize: 13, color: "#94a3b8" }}>Test salvati, per confrontarli</h4>
+          {pastRuns.slice(0, 8).map((run) => (
+            <div key={run.job_id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: "#cbd5e1", padding: "4px 0", borderBottom: "1px solid #1e293b" }}>
+              <span>{(run.finished_at || "").slice(0, 16).replace("T", " ")} · {run.days || "?"}g</span>
+              <span>Tu {Number(run.return_pct || 0).toFixed(1)}% · SPY {Number(run.spy_return_pct || 0).toFixed(1)}% · QQQ {Number(run.qqq_return_pct || 0).toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+
 
       {result && !result.error && (
         <>
@@ -454,15 +474,16 @@ export default function BacktestWidget() {
 
       {chartData.length > 1 && !result?.error && (
         <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
-          <h4 style={{ margin: "0 0 10px", fontSize: 13, color: "#94a3b8" }}>Equity Curve vs SPY</h4>
+          <h4 style={{ margin: "0 0 10px", fontSize: 13, color: "#94a3b8" }}>Equity vs SPY e QQQ, capitale composto</h4>
           <ResponsiveContainer width="100%" height={240}>
             <ComposedChart data={chartData}>
               <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#64748b" }} interval="preserveStartEnd" />
               <YAxis domain={["auto", "auto"]} tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
-              <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11 }} formatter={(value, name) => [value != null ? `$${Number(value).toLocaleString()}` : "N/D", name === "equity" ? "SwingLab" : "SPY"]} />
+              <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11 }} formatter={(value, name) => [value != null ? `$${Number(value).toLocaleString()}` : "N/D", name === "equity" ? "SwingLab" : name === "qqq" ? "QQQ" : "SPY"]} />
               <ReferenceLine y={config.starting_capital || 100000} stroke="#64748b" strokeDasharray="4 4" />
               <Area type="monotone" dataKey="equity" stroke="#22c55e" fill="#22c55e" fillOpacity={0.12} strokeWidth={2} name="equity" />
               <Line type="monotone" dataKey="spy" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 4" dot={false} name="spy" connectNulls />
+              <Line type="monotone" dataKey="qqq" stroke="#60a5fa" strokeWidth={2} strokeDasharray="2 3" dot={false} name="qqq" connectNulls />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -470,7 +491,7 @@ export default function BacktestWidget() {
 
       {result?.total_trades != null && !result.error && (
         <p style={{ color: "#64748b", fontSize: 11, marginTop: 12 }}>
-          {result.total_trades} posizioni reali, {result.total_exit_records || 0} record di uscita, SPY {Number(benchmark.spy_return_pct || 0).toFixed(2)}%, alpha {Number(benchmark.alpha || 0).toFixed(2)}%, beta {Number(benchmark.beta || 0).toFixed(2)}, correlazione {Number(benchmark.correlation || 0).toFixed(2)}, giorni allineati {benchmark.aligned_days || 0}.
+          {result.total_trades} posizioni reali, {result.total_exit_records || 0} record di uscita, SPY {Number(benchmark.spy_return_pct || 0).toFixed(2)}%, QQQ {Number(benchmark.qqq_return_pct || 0).toFixed(2)}%, alpha SPY {Number(benchmark.alpha || 0).toFixed(2)}%, alpha QQQ {Number(benchmark.alpha_vs_qqq || 0).toFixed(2)}%, beta {Number(benchmark.beta || 0).toFixed(2)}, correlazione {Number(benchmark.correlation || 0).toFixed(2)}, giorni allineati {benchmark.aligned_days || 0}.
         </p>
       )}
     </div>
