@@ -122,7 +122,7 @@ export default function SystemHealth() {
 
       {/* Griglia check */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
-        {Object.entries(health?.checks || {}).map(([key, c]) => {
+        {Object.entries(health?.checks || {}).filter(([key]) => key !== 'jobs').map(([key, c]) => {
           const color = STATUS_COLORS[c.status] || "#64748b";
           return (
             <div key={key} style={{
