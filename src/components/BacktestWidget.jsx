@@ -379,6 +379,19 @@ export default function BacktestWidget() {
         </p>
       )}
       {result?.error && <p style={{ color: "#f87171", fontSize: 13 }}>{result.error}</p>}
+      {Array.isArray(result?.sector_breakdown) && result.sector_breakdown.length > 0 && (
+        <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
+          <h4 style={{ margin: "0 0 8px", fontSize: 13, color: "#94a3b8" }}>Dove sono andati i soldi</h4>
+          {result.sector_breakdown.map((row) => (
+            <div key={row.sector} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: "#cbd5e1", padding: "4px 0", borderBottom: "1px solid #1e293b" }}>
+              <span>{row.sector}</span>
+              <span>Tu {Number(row.pnl || 0) >= 0 ? "+" : ""}${Number(row.pnl || 0).toLocaleString()} · {row.trades} trade · {row.win_rate}%</span>
+              <span style={{ color: "#94a3b8" }}>Settore {row.market_pct == null ? "n/d" : `${Number(row.market_pct).toFixed(1)}%`}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {pastRuns.length > 0 && (
         <div style={{ marginTop: 16, background: "#0f172a", borderRadius: 10, padding: 14, border: "1px solid #1e293b" }}>
           <h4 style={{ margin: "0 0 8px", fontSize: 13, color: "#94a3b8" }}>Test salvati, per confrontarli</h4>
