@@ -26,6 +26,7 @@ export default function BacktestWidget() {
   const [trendPerSector, setTrendPerSector] = useState(3);
   const [maxStrategy, setMaxStrategy] = useState(false);
   const [alphaOn, setAlphaOn] = useState(true);
+  const [leadership, setLeadership] = useState(false);
   const [maxSlots, setMaxSlots] = useState(3);
   const [maxStopCap, setMaxStopCap] = useState(15);
   const [maxCycleFilter, setMaxCycleFilter] = useState(false);
@@ -130,6 +131,7 @@ export default function BacktestWidget() {
         trend_max_per_sector: String(trendPerSector),
         use_max_strategy: String(maxStrategy),
         use_alpha: String(alphaOn),
+        use_leadership: String(leadership),
         max_slots: String(maxSlots),
         max_stop_cap_pct: String(maxStopCap),
         max_cycle_filter: String(maxCycleFilter),
@@ -334,6 +336,10 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={alphaOn} onChange={(event) => setAlphaOn(event.target.checked)} />
               Alpha acceso. Spegnilo per misurare solo Max.
             </label>
+            <label style={toggleStyle}>
+              <input type="checkbox" checked={leadership} onChange={(event) => setLeadership(event.target.checked)} />
+              Leadership. Solo nel rialzo stretto, su chi batte QQQ. Al posto di Alpha.
+            </label>
             <label style={{ ...toggleStyle, color: "#f59e0b", fontWeight: 700, opacity: scanDone ? 1 : 0.5 }}>
               <input type="checkbox" checked={maxStrategy} disabled={!scanDone && !maxStrategy} onChange={(event) => setMaxStrategy(event.target.checked)} />
               Max Strategy point-in-time. Target del grafico di quel titolo, dal più vicino. Senza 4H storico.
@@ -498,7 +504,7 @@ export default function BacktestWidget() {
             Periodo richiesto {dataCoverage.requested_days || days}, eseguito {dataCoverage.executed_days || 0}; copertura {dataCoverage.tickers_complete || 0}/{dataCoverage.tickers_total || 0} ticker; barre min/mediana/max {dataCoverage.bars_min || 0}/{dataCoverage.bars_median || 0}/{dataCoverage.bars_max || 0}.
           </div>
           <div style={{ marginTop: 12, padding: 12, background: "#0f172a", border: "1px solid #1e293b", borderRadius: 8, fontSize: 11, color: "#94a3b8" }}>
-            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, APM {config.use_apm ? "ON" : "OFF"}, T1/T2/T3 {config.t1_size_pct}/{config.t2_size_pct}/{config.t3_size_pct}, floor {config.floor_t1_pct}/{config.floor_t2_pct}/{config.floor_t3_pct}, Sector Intelligence {config.use_sector_intelligence ? "ON" : "OFF"}, rotation {config.use_rotation ? "ON" : "OFF"}, crash {config.use_crash_deploy ? "ON" : "OFF"}, DPS+Kelly {config.use_dynamic_sizing ? "ON" : "OFF"}, APM Exit Proxy {config.use_apm_exit_proxy ? "ON" : "OFF"}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, parcheggio SPY {config.park_cash_in_spy ? "ON" : "OFF"}, core SPY {config.core_spy_pct || 0}%, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot, stop max ${config.max_stop_cap_pct}%, ciclo ${config.max_cycle_filter ? `ON >${config.max_upper_position_pct}%` : "OFF"}, rounding ${config.max_allow_rounding_exemption ? "ON" : "OFF"}, volume ${config.max_min_headroom_atr || 0} ATR)` : "OFF"}{config.use_trend_leadership ? `, trend max/settore ${config.trend_max_per_sector}` : ""}.
+            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, APM {config.use_apm ? "ON" : "OFF"}, T1/T2/T3 {config.t1_size_pct}/{config.t2_size_pct}/{config.t3_size_pct}, floor {config.floor_t1_pct}/{config.floor_t2_pct}/{config.floor_t3_pct}, Sector Intelligence {config.use_sector_intelligence ? "ON" : "OFF"}, rotation {config.use_rotation ? "ON" : "OFF"}, crash {config.use_crash_deploy ? "ON" : "OFF"}, DPS+Kelly {config.use_dynamic_sizing ? "ON" : "OFF"}, APM Exit Proxy {config.use_apm_exit_proxy ? "ON" : "OFF"}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, parcheggio SPY {config.park_cash_in_spy ? "ON" : "OFF"}, core SPY {config.core_spy_pct || 0}%, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Leadership {config.use_leadership ? "ON" : "OFF"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot, stop max ${config.max_stop_cap_pct}%, ciclo ${config.max_cycle_filter ? `ON >${config.max_upper_position_pct}%` : "OFF"}, rounding ${config.max_allow_rounding_exemption ? "ON" : "OFF"}, volume ${config.max_min_headroom_atr || 0} ATR)` : "OFF"}{config.use_trend_leadership ? `, trend max/settore ${config.trend_max_per_sector}` : ""}.
           </div>
 
           {(result.validation_notes || []).map((note) => (
