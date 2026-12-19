@@ -10,11 +10,17 @@ async function get(path) {
   }
 }
 
+function deskToken() {
+  try { return localStorage.getItem('swinglab_desk') || ''; } catch { return ''; }
+}
+
 async function post(path, body = null) {
   try {
-    const opts = { method: 'POST' };
+    const opts = { method: 'POST', headers: {} };
+    const token = deskToken();
+    if (token) opts.headers.Authorization = `Bearer ${token}`;
     if (body) {
-      opts.headers = { 'Content-Type': 'application/json' };
+      opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
     const res = await fetch(`${API}${path}`, opts);

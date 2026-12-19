@@ -1,3 +1,4 @@
+import DeskLock from './components/DeskLock';
 import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import './App.css';
 import { useToast } from './components/Toast';
@@ -274,6 +275,7 @@ function App() {
   };
 
   return (
+    <DeskLock>
     <div style={{
       background: '#0a0e17', minHeight: '100vh', color: 'white',
       fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
@@ -354,6 +356,7 @@ function App() {
         ) : null}
       </div>
     </div>
+    </DeskLock>
   );
 }
 
