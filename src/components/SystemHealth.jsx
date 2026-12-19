@@ -8,6 +8,7 @@ const CHECK_LABELS = {
   data_freshness: "📊 Freschezza Dati",
   spy_benchmark: "📉 SPY / Benchmark",
   pipeline: "⏰ Pipeline",
+  jobs: "🕒 Clock",
   alpaca: "💰 Alpaca",
   ml_model: "🧠 ML Model",
   positions_sync: "🔄 Sync Posizioni",
@@ -103,6 +104,19 @@ export default function SystemHealth() {
         }}>
           <div style={{ fontSize: 11, color: "#8b5cf6", fontWeight: 700, marginBottom: 8 }}>🤖 DIAGNOSI AI</div>
           <div style={{ fontSize: 13, color: "#e2e8f0", lineHeight: 1.6 }}>{report}</div>
+        </div>
+      )}
+
+      
+      {health?.jobs && (
+        <div style={{ background: "#0f172a", borderRadius: 10, padding: 16, marginBottom: 16, border: "1px solid #1e293b" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#e2e8f0", marginBottom: 8 }}>Clock · cron e pipeline</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.7 }}>
+            Pipeline: {health.jobs.pipeline?.hours_ago ?? "n/d"}h fa<br />
+            Scheduler interno: tick ogni {health.jobs.scheduler?.tick_minutes || 15} min · sessione {health.jobs.scheduler?.session || "n/d"}<br />
+            Backfill: {health.jobs.backfill?.status || "idle"}
+            {health.jobs.backfill?.total ? ` · ${health.jobs.backfill.processed || 0}/${health.jobs.backfill.total}` : ""}
+          </div>
         </div>
       )}
 
