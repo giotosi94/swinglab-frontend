@@ -150,6 +150,15 @@ export default function Trades() {
               </div>
             ))}
           </div>
+          {dpsData.true_kelly && (
+            <div style={{ marginTop: 14, fontSize: 12, color: '#e2e8f0', lineHeight: 1.6, background: '#0f172a', borderRadius: 8, padding: 12 }}>
+              Kelly vero: punta il {dpsData.true_kelly.raw_pct}% del capitale
+              {dpsData.true_kelly.raw_usd ? ` (~$${dpsData.true_kelly.raw_usd})` : ''}.
+              Quello usato è un quarto, {dpsData.true_kelly.fractional_pct}%
+              {dpsData.true_kelly.fractional_usd ? ` (~$${dpsData.true_kelly.fractional_usd})` : ''}.
+              Il sistema non lo usa come puntata: lo trasforma in un moltiplicatore da {dpsData.true_kelly.multiplier}x sulla size base.
+            </div>
+          )}
         </div>
 
         {/* CURRENT SIZING */}
