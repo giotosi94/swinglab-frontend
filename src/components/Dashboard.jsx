@@ -368,7 +368,7 @@ export default function Dashboard({
       </Card>
 
       {quotes.length > 0 && (
-        
+        <>
         {highLow?.hl != null && (
           <div style={{ marginTop: 12, fontSize: 12, color: C.muted }}>
             High-Low {highLow.hl} · {highLow.new_highs} massimi / {highLow.new_lows} minimi · {highLow.in_bottom_band ? 'in fascia bottom' : 'fuori fascia'} · {highLow.enabled ? 'acceso' : 'spento'}
@@ -416,6 +416,7 @@ export default function Dashboard({
             {quotes.some((q) => q.stale) ? ' · un prezzo è fermo' : ''}
           </div>
         </Card>
+        </>
       )}
 
       {learnStrip && (
