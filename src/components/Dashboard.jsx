@@ -111,6 +111,7 @@ export default function Dashboard({
 }) {
   const [ctx, setCtx] = useState(null);
   const [highLow, setHighLow] = useState(null);
+  const [scheduler, setScheduler] = useState(null);
   const [maxShadow, setMaxShadow] = useState(null);
   const [validation, setValidation] = useState(null);
   const [learnStrip, setLearnStrip] = useState(null);
@@ -231,6 +232,7 @@ export default function Dashboard({
 
   useEffect(() => {
     let cancelled = false;
+    fetch(`${API_URL}/api/scheduler/status`).then((res) => res.json()).then((data) => { if (!cancelled) setScheduler(data); }).catch(() => {});
     fetch(`${API_URL}/api/data/high-low`)
       .then((res) => res.json())
       .then((data) => { if (!cancelled) setHighLow(data); })
@@ -317,15 +319,12 @@ export default function Dashboard({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Pill color={fresh ? C.green : C.amber}>
-              {fresh ? 'PIPELINE ATTIVA' : minutesAgo === null ? 'MAI ESEGUITA' : 'IN RITARDO'}
+              {fresh ? 'DESK ATTIVO' : minutesAgo === null ? 'MAI ESEGUITO' : 'IN RITARDO'}
             </Pill>
             <span style={{ fontSize: 10, color: C.muted }}>
-              {minutesAgo === null
-                ? 'nessun run'
-                : minutesAgo < 60
-                  ? `${minutesAgo} min fa`
-                  : `${Math.round(minutesAgo / 60)}h fa`}
-              {ps?.pipeline?.timing?.total ? ` · ${ps.pipeline.timing.total}s` : ''}
+              Pipeline {minutesAgo === null ? 'mai' : minutesAgo < 60 ? `${minutesAgo} min fa` : `${Math.round(minutesAgo / 60)}h fa`}
+              {scheduler?.session?.session ? ` · sessione ${scheduler.session.session}` : ''}
+              {scheduler?.positions_tick_minutes ? ` · tick ${scheduler.positions_tick_minutes}m` : ''}
             </span>
           </div>
         </div>

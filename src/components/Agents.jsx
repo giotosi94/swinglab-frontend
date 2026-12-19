@@ -470,6 +470,30 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
             </div>
           </Card>
 
+          
+          {(() => {
+            const reasons = {};
+            (maxShadow?.candidates || []).forEach((row) => {
+              (row.rejection_reasons || []).forEach((reason) => {
+                reasons[reason] = (reasons[reason] || 0) + 1;
+              });
+            });
+            const top = Object.entries(reasons).sort((x, y) => y[1] - x[1]).slice(0, 6);
+            if (!top.length) return null;
+            return (
+              <div style={{ marginBottom: 14, padding: 12, background: COLORS.panel2, border: `1px solid ${COLORS.border}`, borderRadius: 12 }}>
+                <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 6 }}>Perché Max non compra adesso</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {top.map(([reason, count]) => (
+                    <span key={reason} style={{ fontSize: 11, color: COLORS.dim, background: '#0f172a', border: '1px solid #1e293b', borderRadius: 999, padding: '4px 8px' }}>
+                      {reason.replaceAll('_', ' ').toLowerCase()} · {count}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 14 }}>
             <Kpi label="Would Buy" value={alphaCounts.WOULD_BUY || 0} color={COLORS.green} hint="pronto" />
             <Kpi label="Would Arm" value={alphaCounts.WOULD_ARM || 0} color={COLORS.blue} hint="condizionale" />
