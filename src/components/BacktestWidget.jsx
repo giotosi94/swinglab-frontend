@@ -190,6 +190,7 @@ export default function BacktestWidget() {
   const coreStats = result?.core_stats || {};
   const crashStats = result?.crash_stats || {};
   const maxChannel = channelMetrics.MAX || {};
+  const leadChannel = channelMetrics.LEAD || {};
   const maxStats = result?.max_stats || {};
   const scanDone = scanStatus?.status === "done";
   const scanRunning = Boolean(scanStatus?.running_now);
@@ -481,6 +482,10 @@ export default function BacktestWidget() {
               ["MAX Win Rate", `${Number(maxChannel.win_rate || 0).toFixed(1)}%`],
               ["MAX Profit Factor", Number(maxChannel.profit_factor || 0).toFixed(2)],
               ["MAX P&L", `$${Number(maxChannel.pnl_dollar || 0).toLocaleString()}`],
+              ["LEAD posizioni", leadChannel.total_positions || 0],
+              ["LEAD Win Rate", `${Number(leadChannel.win_rate || 0).toFixed(1)}%`],
+              ["LEAD Profit Factor", Number(leadChannel.profit_factor || 0).toFixed(2)],
+              ["LEAD P&L", `$${Number(leadChannel.pnl_dollar || 0).toLocaleString()}`],
               ["MAX segnali caricati", maxStats.signals_loaded || 0],
               ["MAX setup attivati", maxStats.setups_activated || 0],
               ["MAX scaduti", maxStats.expired || 0],
