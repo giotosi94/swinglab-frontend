@@ -22,6 +22,7 @@ export default function BacktestWidget() {
   const [trendLeadership, setTrendLeadership] = useState(false);
   const [parkSpy, setParkSpy] = useState(false);
   const [coreSpy, setCoreSpy] = useState(0);
+  const [coreQqq, setCoreQqq] = useState(0);
   const [trendSlots, setTrendSlots] = useState(4);
   const [trendPerSector, setTrendPerSector] = useState(3);
   const [maxStrategy, setMaxStrategy] = useState(false);
@@ -127,6 +128,7 @@ export default function BacktestWidget() {
         use_trend_leadership: String(trendLeadership),
         park_cash_in_spy: String(parkSpy),
         core_spy_pct: String(coreSpy),
+        core_qqq_pct: String(coreQqq),
         trend_slots: String(trendSlots),
         trend_max_per_sector: String(trendPerSector),
         use_max_strategy: String(maxStrategy),
@@ -269,6 +271,8 @@ export default function BacktestWidget() {
             <div>
               <label style={labelStyle}><span>Core SPY fisso</span><strong style={{ color: "#a78bfa" }}>{coreSpy}%</strong></label>
               <input type="range" min={0} max={80} step={10} value={coreSpy} onChange={(event) => setCoreSpy(Number(event.target.value))} style={sliderStyle} />
+              <label style={labelStyle}><span>Quota QQQ</span><strong style={{ color: "#a78bfa" }}>{coreQqq}%</strong></label>
+              <input type="range" min={0} max={40} step={5} value={coreQqq} onChange={(event) => setCoreQqq(Number(event.target.value))} style={sliderStyle} />
             </div>
             <div>
               <label style={labelStyle}><span>Slot Trend</span><strong style={{ color: "#a78bfa" }}>{trendSlots}</strong></label>
@@ -395,7 +399,7 @@ export default function BacktestWidget() {
           {(result.sector_study.sectors || []).map((row) => (
             <div key={row.sector} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: "#cbd5e1", padding: "4px 0", borderBottom: "1px solid #1e293b" }}>
               <span>{row.sector}</span>
-              <span>{row.bottom_weeks} sett. in bottom · {row.hell} all'inferno</span>
+              <span>{row.names || 0} nomi · {row.dd20 || 0} sotto -20% · {row.dd30 || 0} sotto -30% · {row.dd40 || 0} sotto -40%</span>
               <span>Tu {Number(row.pnl || 0) >= 0 ? "+" : ""}${Number(row.pnl || 0).toLocaleString()} · {row.trades}</span>
             </div>
           ))}
@@ -509,7 +513,7 @@ export default function BacktestWidget() {
             Periodo richiesto {dataCoverage.requested_days || days}, eseguito {dataCoverage.executed_days || 0}; copertura {dataCoverage.tickers_complete || 0}/{dataCoverage.tickers_total || 0} ticker; barre min/mediana/max {dataCoverage.bars_min || 0}/{dataCoverage.bars_median || 0}/{dataCoverage.bars_max || 0}.
           </div>
           <div style={{ marginTop: 12, padding: 12, background: "#0f172a", border: "1px solid #1e293b", borderRadius: 8, fontSize: 11, color: "#94a3b8" }}>
-            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, APM {config.use_apm ? "ON" : "OFF"}, T1/T2/T3 {config.t1_size_pct}/{config.t2_size_pct}/{config.t3_size_pct}, floor {config.floor_t1_pct}/{config.floor_t2_pct}/{config.floor_t3_pct}, Sector Intelligence {config.use_sector_intelligence ? "ON" : "OFF"}, rotation {config.use_rotation ? "ON" : "OFF"}, crash {config.use_crash_deploy ? "ON" : "OFF"}, DPS+Kelly {config.use_dynamic_sizing ? "ON" : "OFF"}, APM Exit Proxy {config.use_apm_exit_proxy ? "ON" : "OFF"}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, parcheggio SPY {config.park_cash_in_spy ? "ON" : "OFF"}, core SPY {config.core_spy_pct || 0}%, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Leadership {config.use_leadership ? "ON" : "OFF"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot, stop max ${config.max_stop_cap_pct}%, ciclo ${config.max_cycle_filter ? `ON >${config.max_upper_position_pct}%` : "OFF"}, rounding ${config.max_allow_rounding_exemption ? "ON" : "OFF"}, volume ${config.max_min_headroom_atr || 0} ATR)` : "OFF"}{config.use_trend_leadership ? `, trend max/settore ${config.trend_max_per_sector}` : ""}.
+            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, APM {config.use_apm ? "ON" : "OFF"}, T1/T2/T3 {config.t1_size_pct}/{config.t2_size_pct}/{config.t3_size_pct}, floor {config.floor_t1_pct}/{config.floor_t2_pct}/{config.floor_t3_pct}, Sector Intelligence {config.use_sector_intelligence ? "ON" : "OFF"}, rotation {config.use_rotation ? "ON" : "OFF"}, crash {config.use_crash_deploy ? "ON" : "OFF"}, DPS+Kelly {config.use_dynamic_sizing ? "ON" : "OFF"}, APM Exit Proxy {config.use_apm_exit_proxy ? "ON" : "OFF"}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, parcheggio SPY {config.park_cash_in_spy ? "ON" : "OFF"}, core SPY {config.core_spy_pct || 0}%, QQQ {config.core_qqq_pct || 0}%, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Leadership {config.use_leadership ? "ON" : "OFF"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot, stop max ${config.max_stop_cap_pct}%, ciclo ${config.max_cycle_filter ? `ON >${config.max_upper_position_pct}%` : "OFF"}, rounding ${config.max_allow_rounding_exemption ? "ON" : "OFF"}, volume ${config.max_min_headroom_atr || 0} ATR)` : "OFF"}{config.use_trend_leadership ? `, trend max/settore ${config.trend_max_per_sector}` : ""}.
           </div>
 
           {(result.validation_notes || []).map((note) => (
