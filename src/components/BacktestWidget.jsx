@@ -506,6 +506,8 @@ export default function BacktestWidget() {
               ["MAX eccezioni rounding", maxStats.filters?.exemption_kept || 0],
               ["MAX eccezioni escluse", maxStats.filters?.exemption_removed || 0],
               ["MAX bloccati volume", maxStats.filters?.headroom_blocked || 0],
+              ["MAX bloccati bottom", maxStats.bottom_blocked || 0],
+              ["Giorni con un settore in bottom", maxStats.bottom_days || 0],
               ["Universo con barre", `${dataCoverage.universe_with_bars || 0}/${dataCoverage.universe_assets || 0}`],
             ].map(([label, value]) => (
               <div key={label} style={{ background: "#111827", borderRadius: 7, padding: 9, border: "1px solid #1e293b" }}>
