@@ -1,12 +1,16 @@
 import { API } from './constants';
 
-async function get(path) {
+async function get(path, timeoutMs = 12000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API}${path}`);
+    const res = await fetch(`${API}${path}`, { signal: ctrl.signal });
     if (!res.ok) return null;
     return await res.json();
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -14,9 +18,11 @@ function deskToken() {
   try { return localStorage.getItem('swinglab_desk') || ''; } catch { return ''; }
 }
 
-async function post(path, body = null) {
+async function post(path, body = null, timeoutMs = 15000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const opts = { method: 'POST', headers: {} };
+    const opts = { method: 'POST', headers: {}, signal: ctrl.signal };
     const token = deskToken();
     if (token) opts.headers.Authorization = `Bearer ${token}`;
     if (body) {
@@ -28,6 +34,8 @@ async function post(path, body = null) {
     return await res.json();
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -47,17 +55,23 @@ export const searchStock = (query) => get(`/api/data/search/${query.trim().toUpp
 export const fetchAllTickers = () => get('/api/data/tickers/list');
 
 export const fetchAssetsOverview = (limit = 500) =>
-  get(`/api/assets/overview?limit=${limit}`);
+  get(`/api/assets/overview?limit=${limit}`, 20000);
 
-export async function fetchSectorsAndAssets(limit = 250) {
+export async function fetchSectorsAndAssets(limit = 80) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
+    // Trailing slash avoids a 307 round-trip on FastAPI.
     const [sRes, aRes] = await Promise.all([
-      fetch(`${API}/api/sectors`),
-      fetch(`${API}/api/assets?limit=${limit}`),
+      fetch(`${API}/api/sectors/`, { signal: ctrl.signal }),
+      fetch(`${API}/api/assets/?limit=${limit}`, { signal: ctrl.signal }),
     ]);
+    if (!sRes.ok || !aRes.ok) return null;
     return { sectors: await sRes.json(), assets: await aRes.json() };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -73,7 +87,6 @@ export const fetchMaxStrategyRiskShadow = () => get('/api/data/max-strategy-risk
 export const fetchMaxStrategyValidation = (limit = 100) => get(`/api/data/max-strategy-validation?limit=${limit}`);
 export const fetchMarketContext = () => get('/api/data/market-context');
 
-// Learning Machine
 export const runLearnAll = (force = false) =>
   post(`/api/agents/learn${force ? '?force=true' : ''}`);
 export const fetchAgentParams = (name) => get(`/api/agents/${name}/params`);
@@ -92,12 +105,13 @@ export const runAgentRollback = (name) => post(`/api/agents/${name}/rollback`);
 
 export const fetchSettings = () => get('/api/settings');
 export const saveSettings = (settings) => post('/api/settings', settings);
-export const fetchMlPredictions = () => get('/api/ml/predict/all');
-export const fetchTrendPredictions = () => get('/api/ml/trend/all');
+export const fetchMlPredictions = () => get('/api/ml/predict/all', 20000);
+export const fetchTrendPredictions = () => get('/api/ml/trend/all', 20000);
+export const fetchMlOne = (ticker) => post(`/api/ml/predict/${encodeURIComponent(ticker)}`);
+export const fetchTrendOne = (ticker) => post(`/api/ml/trend/predict/${encodeURIComponent(ticker)}`);
 export const fetchTradeHistory = (limit = 200) => get(`/api/trades/history?limit=${limit}`);
 export const fetchDailySummary = () => get('/api/trades/daily');
 
-// ─── ML Model Versioning (v3) ───────────────────────────────────────────────
 export const fetchMlStatus = () => get('/api/ml/status');
 export const fetchTrendStatus = () => get('/api/ml/trend/status');
 export const fetchMlVersions = (limit = 8) => get(`/api/ml/versions?limit=${limit}`);

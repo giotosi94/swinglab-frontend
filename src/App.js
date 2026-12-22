@@ -4,20 +4,40 @@ import './App.css';
 import { useToast } from './components/Toast';
 import Navbar from './components/Navbar';
 import Dashboard from './components/Dashboard';
-import Sectors from './components/Sectors';
-import Stocks from './components/Stocks';
-import Agents from './components/Agents';
-import Alpaca from './components/Alpaca';
-import Settings from './components/Settings';
+import * as api from './utils/api';
+
+// Heavy views stay out of the first bundle (recharts, xyflow, guide).
+const Sectors = React.lazy(() => import('./components/Sectors'));
+const Stocks = React.lazy(() => import('./components/Stocks'));
+const Agents = React.lazy(() => import('./components/Agents'));
+const Alpaca = React.lazy(() => import('./components/Alpaca'));
+const Settings = React.lazy(() => import('./components/Settings'));
 const Guide = React.lazy(() => import('./components/Guide'));
 const Trades = React.lazy(() => import('./components/Trades'));
 const SystemHealth = React.lazy(() => import('./components/SystemHealth'));
-import * as api from './utils/api';
 
-// Polling intervals (ms) — P0: less aggressive, view-aware
-const LIVE_PRICES_MS = 45000;   // was 15s → was redrawing whole app
-const ALPACA_MS = 90000;        // was 60s
-const DATA_MS = 300000;         // 5 min, silent (no loading flash)
+const LIVE_PRICES_MS = 45000;
+const ALPACA_MS = 90000;
+const DATA_MS = 300000;
+const BOOT_ASSET_LIMIT = 80;
+
+function readBoot() {
+  try {
+    const raw = localStorage.getItem('swinglab_boot');
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    if (cached && Array.isArray(cached.sectors) && Array.isArray(cached.assets)) return cached;
+  } catch {}
+  return null;
+}
+
+function rememberBoot(sectors, assets) {
+  try {
+    localStorage.setItem('swinglab_boot', JSON.stringify({
+      sectors, assets, ts: Date.now(),
+    }));
+  } catch {}
+}
 
 function shallowEqualPrices(a, b) {
   if (a === b) return true;
@@ -32,20 +52,24 @@ function shallowEqualPrices(a, b) {
   return true;
 }
 
+const viewFallback = (
+  <div style={{ padding: 20, color: '#94a3b8' }}>Caricamento vista…</div>
+);
+
 function App() {
   const toast = useToast();
+  const bootRef = useRef(undefined);
+  if (bootRef.current === undefined) bootRef.current = readBoot();
+  const boot = bootRef.current;
 
-  const [sectors, setSectors] = useState([]);
-  const [assets, setAssets] = useState([]);
+  const [sectors, setSectors] = useState(() => boot?.sectors || []);
+  const [assets, setAssets] = useState(() => boot?.assets || []);
   const [stockAssets, setStockAssets] = useState([]);
   const [stockAssetsLoading, setStockAssetsLoading] = useState(false);
   const [view, setView] = useState('dashboard');
   const [selectedSector, setSelectedSector] = useState(null);
   const [selectedStock, setSelectedStock] = useState(null);
-  const [loading, setLoading] = useState(() => {
-    try { return !localStorage.getItem('swinglab_boot'); } catch { return true; }
-  });
-  const [bootCached, setBootCached] = useState(false);
+  const [syncing, setSyncing] = useState(() => !(boot?.assets?.length));
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [traderData, setTraderData] = useState(null);
@@ -75,7 +99,6 @@ function App() {
   });
   const [settingsSaving, setSettingsSaving] = useState(false);
 
-  // Ignore stale responses when component unmounted / view changed mid-fetch
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -114,47 +137,22 @@ function App() {
     if (d && !d.error) setTraderData(d);
   }, []);
 
-  // Initial load: shows loading spinner once
   const refreshDataInitial = useCallback(async () => {
-    let hasCache = false;
-    try {
-      const raw = localStorage.getItem('swinglab_boot');
-      if (raw) {
-        const cached = JSON.parse(raw);
-        if (cached && Array.isArray(cached.sectors) && Array.isArray(cached.assets)) {
-          setSectors(cached.sectors);
-          setAssets(cached.assets);
-          hasCache = true;
-          setBootCached(true);
-          setLoading(false);
-        }
-      }
-    } catch {}
-    if (!hasCache) setLoading(true);
-    const result = await api.fetchSectorsAndAssets(250);
-    if (mountedRef.current && result) {
-      setSectors(result.sectors);
-      setAssets(result.assets);
-      try {
-        localStorage.setItem('swinglab_boot', JSON.stringify({
-          sectors: result.sectors, assets: result.assets, ts: Date.now(),
-        }));
-      } catch {}
-    }
-    if (mountedRef.current) setLoading(false);
+    const result = await api.fetchSectorsAndAssets(BOOT_ASSET_LIMIT);
+    if (!mountedRef.current) return;
+    setSyncing(false);
+    if (!result) return;
+    setSectors(result.sectors);
+    setAssets(result.assets);
+    rememberBoot(result.sectors, result.assets);
   }, []);
 
-  // Background refresh: no loading flash / no full-page "recalculate" feel
   const refreshDataSilent = useCallback(async () => {
-    const result = await api.fetchSectorsAndAssets(250);
+    const result = await api.fetchSectorsAndAssets(BOOT_ASSET_LIMIT);
     if (!mountedRef.current || !result) return;
     setSectors(result.sectors);
     setAssets(result.assets);
-    try {
-      localStorage.setItem('swinglab_boot', JSON.stringify({
-        sectors: result.sectors, assets: result.assets, ts: Date.now(),
-      }));
-    } catch {}
+    rememberBoot(result.sectors, result.assets);
   }, []);
 
   const refreshStockOverview = useCallback(async () => {
@@ -162,22 +160,6 @@ function App() {
     const data = await api.fetchAssetsOverview(500);
     if (mountedRef.current && Array.isArray(data)) setStockAssets(data);
     if (mountedRef.current) setStockAssetsLoading(false);
-  }, []);
-
-  const refreshMlPredictions = useCallback(async () => {
-    const d = await api.fetchMlPredictions();
-    if (!mountedRef.current || !d || !d.top_20) return;
-    const map = {};
-    d.top_20.forEach((p) => { map[p.ticker] = p; });
-    setMlPredictions(map);
-  }, []);
-
-  const refreshTrendPredictions = useCallback(async () => {
-    const d = await api.fetchTrendPredictions();
-    if (!mountedRef.current || !d || !d.predictions) return;
-    const map = {};
-    d.predictions.forEach((p) => { map[p.ticker] = p; });
-    setTrendPredictions(map);
   }, []);
 
   const refreshAgentsStatus = useCallback(async () => {
@@ -193,6 +175,19 @@ function App() {
     if (d && !d.error && d.max_positions) setSettings((p) => ({ ...p, ...d }));
   }, []);
 
+  const attachTickerModels = useCallback((ticker) => {
+    const key = String(ticker || '').toUpperCase();
+    if (!key) return;
+    api.fetchMlOne(key).then((ml) => {
+      if (!mountedRef.current || !ml || ml.error || ml.ml_score == null) return;
+      setMlPredictions((prev) => ({ ...prev, [key]: { ticker: key, ...ml } }));
+    });
+    api.fetchTrendOne(key).then((tr) => {
+      if (!mountedRef.current || !tr || tr.error) return;
+      setTrendPredictions((prev) => ({ ...prev, [key]: { ticker: key, ...tr } }));
+    });
+  }, []);
+
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
     setSearching(true);
@@ -200,6 +195,7 @@ function App() {
     if (d && !d.error) {
       setSelectedStock(d);
       setView('stocks');
+      if (d.ticker) attachTickerModels(d.ticker);
     } else {
       toast.error(d?.error || 'Ricerca fallita');
     }
@@ -212,6 +208,7 @@ function App() {
     const d = await api.searchStock(ticker);
     if (d && !d.error) {
       setSelectedStock(d);
+      attachTickerModels(d.ticker || ticker);
     } else {
       toast.error(`Errore caricamento ${ticker}`);
     }
@@ -237,39 +234,34 @@ function App() {
     return false;
   };
 
-  // ── Boot: one-shot loads + slow silent data interval ─────────────────────
+  // Critical desk data first. Settings, agents and equity wait so they
+  // don't compete with the first paint — and we never scan the ML universe here.
   useEffect(() => {
-    refreshDataInitial();
-    refreshTrader();
-    refreshAlpaca();
-    refreshLivePrices();
-    refreshEquityHistory();
     refreshMarket();
-    refreshSettings();
-    refreshAgentsStatus();
-    refreshMlPredictions();
-    refreshTrendPredictions();
+    refreshTrader();
+    refreshDataInitial();
+
+    const later = setTimeout(() => {
+      refreshSettings();
+      refreshAgentsStatus();
+      refreshEquityHistory();
+    }, 700);
 
     const dataTimer = setInterval(refreshDataSilent, DATA_MS);
-
     return () => {
+      clearTimeout(later);
       clearInterval(dataTimer);
     };
   }, [
     refreshDataInitial,
     refreshTrader,
-    refreshAlpaca,
-    refreshLivePrices,
     refreshEquityHistory,
     refreshMarket,
     refreshSettings,
     refreshAgentsStatus,
-    refreshMlPredictions,
-    refreshTrendPredictions,
     refreshDataSilent,
   ]);
 
-  // ── P0: live prices only on views that show them ─────────────────────────
   useEffect(() => {
     const needsLive = view === 'dashboard' || view === 'alpaca' || view === 'stocks';
     if (!needsLive) return undefined;
@@ -279,7 +271,6 @@ function App() {
     return () => clearInterval(timer);
   }, [view, refreshLivePrices]);
 
-  // ── P0: alpaca poll only on dashboard / alpaca ───────────────────────────
   useEffect(() => {
     const needsAlpaca = view === 'dashboard' || view === 'alpaca';
     if (!needsAlpaca) return undefined;
@@ -289,7 +280,6 @@ function App() {
     return () => clearInterval(timer);
   }, [view, refreshAlpaca]);
 
-  // ── Load heavy data only when entering the related view ──────────────────
   useEffect(() => {
     if (view === 'agents') refreshAgentsStatus();
     if (view === 'stocks' && stockAssets.length === 0) refreshStockOverview();
@@ -300,6 +290,74 @@ function App() {
     setSelectedStock(stock);
     setView('stocks');
   };
+
+  let screen = null;
+  if (view === 'dashboard') {
+    screen = (
+      <Dashboard
+        marketData={marketData} assets={assets} livePrices={livePrices}
+        setSelectedStock={handleDashboardStockSelect}
+        alpacaData={alpacaData} sectors={sectors}
+        agentsStatus={agentsStatus}
+        onGoToAlpaca={() => setView('alpaca')}
+        onGoToAgents={() => setView('agents')}
+        onGoToSector={(code) => { setSelectedSector(code); setView('stocks'); }}
+        onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
+        mlPredictions={mlPredictions} trendPredictions={trendPredictions}
+      />
+    );
+  } else if (view === 'sectors') {
+    screen = (
+      <Sectors
+        sectors={sectors} setSelectedSector={setSelectedSector} setView={setView}
+      />
+    );
+  } else if (view === 'stocks') {
+    screen = (
+      <Stocks
+        assets={stockAssets.length > 0 ? stockAssets : assets}
+        selectedSector={selectedSector} setSelectedSector={setSelectedSector}
+        selectedStock={selectedStock} setSelectedStock={setSelectedStock}
+        livePrices={livePrices}
+        onLoadFullStock={loadFullStock}
+        mlPredictions={mlPredictions} trendPredictions={trendPredictions}
+        stockLoading={stockLoading}
+      />
+    );
+  } else if (view === 'agents') {
+    screen = (
+      <Agents
+        agentsStatus={agentsStatus} agentsLoading={agentsLoading}
+        selectedAgent={selectedAgent} setSelectedAgent={setSelectedAgent}
+        agentDecisions={agentDecisions}
+        fetchAgentDecisions={handleFetchAgentDecisions}
+        fetchAgentsStatus={refreshAgentsStatus}
+      />
+    );
+  } else if (view === 'alpaca') {
+    screen = (
+      <Alpaca
+        alpacaData={alpacaData} equityPeriods={equityPeriods}
+        selectedPeriod={selectedPeriod} setSelectedPeriod={setSelectedPeriod}
+        assets={assets} livePrices={livePrices}
+        onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
+      />
+    );
+  } else if (view === 'trades') {
+    screen = <Trades />;
+  } else if (view === 'settings') {
+    screen = (
+      <Settings
+        settings={settings} setSettings={setSettings}
+        saveSettings={handleSaveSettings} settingsSaving={settingsSaving}
+        alpacaData={alpacaData}
+      />
+    );
+  } else if (view === 'health') {
+    screen = <SystemHealth />;
+  } else if (view === 'guide') {
+    screen = <Guide />;
+  }
 
   return (
     <DeskLock>
@@ -317,70 +375,14 @@ function App() {
       />
 
       <div style={{ padding: '16px 20px', maxWidth: 1400, margin: '0 auto' }}>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: 80, color: '#64748b' }}>
-            <div style={{
-              width: 32, height: 32, border: '3px solid #1e293b',
-              borderTopColor: '#3b82f6', borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
-            }} />
-            Caricamento SwingLab…
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        {syncing && (
+          <div style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>
+            Sincronizzo il desk…
           </div>
-        ) : view === 'dashboard' ? (
-          <Dashboard
-            marketData={marketData} assets={assets} livePrices={livePrices}
-            setSelectedStock={handleDashboardStockSelect}
-            alpacaData={alpacaData} sectors={sectors}
-            agentsStatus={agentsStatus}
-            onGoToAlpaca={() => setView('alpaca')}
-            onGoToAgents={() => setView('agents')}
-            onGoToSector={(code) => { setSelectedSector(code); setView('stocks'); }}
-            onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
-            mlPredictions={mlPredictions} trendPredictions={trendPredictions}
-          />
-        ) : view === 'sectors' ? (
-          <Sectors
-            sectors={sectors} setSelectedSector={setSelectedSector} setView={setView}
-          />
-        ) : view === 'stocks' ? (
-          <Stocks
-            assets={stockAssets.length > 0 ? stockAssets : assets}
-            selectedSector={selectedSector} setSelectedSector={setSelectedSector}
-            selectedStock={selectedStock} setSelectedStock={setSelectedStock}
-            livePrices={livePrices}
-            onLoadFullStock={loadFullStock}
-            mlPredictions={mlPredictions} trendPredictions={trendPredictions}
-            stockLoading={stockLoading}
-          />
-        ) : view === 'agents' ? (
-          <Agents
-            agentsStatus={agentsStatus} agentsLoading={agentsLoading}
-            selectedAgent={selectedAgent} setSelectedAgent={setSelectedAgent}
-            agentDecisions={agentDecisions}
-            fetchAgentDecisions={handleFetchAgentDecisions}
-            fetchAgentsStatus={refreshAgentsStatus}
-          />
-        ) : view === 'alpaca' ? (
-          <Alpaca
-            alpacaData={alpacaData} equityPeriods={equityPeriods}
-            selectedPeriod={selectedPeriod} setSelectedPeriod={setSelectedPeriod}
-            assets={assets} livePrices={livePrices}
-            onLoadFullStock={(ticker) => { loadFullStock(ticker); setView('stocks'); }}
-          />
-        ) : view === 'trades' ? (
-          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Trades /></Suspense>
-        ) : view === 'settings' ? (
-          <Settings
-            settings={settings} setSettings={setSettings}
-            saveSettings={handleSaveSettings} settingsSaving={settingsSaving}
-            alpacaData={alpacaData}
-          />
-        ) : view === 'health' ? (
-          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><SystemHealth /></Suspense>
-        ) : view === 'guide' ? (
-          <Suspense fallback={<div style={{padding:20,color:'#94a3b8'}}>Caricamento...</div>}><Guide /></Suspense>
-        ) : null}
+        )}
+        {view === 'dashboard' ? screen : (
+          <Suspense fallback={viewFallback}>{screen}</Suspense>
+        )}
       </div>
     </div>
     </DeskLock>
