@@ -42,7 +42,10 @@ function App() {
   const [view, setView] = useState('dashboard');
   const [selectedSector, setSelectedSector] = useState(null);
   const [selectedStock, setSelectedStock] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    try { return !localStorage.getItem('swinglab_boot'); } catch { return true; }
+  });
+  const [bootCached, setBootCached] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [traderData, setTraderData] = useState(null);
@@ -113,11 +116,30 @@ function App() {
 
   // Initial load: shows loading spinner once
   const refreshDataInitial = useCallback(async () => {
-    setLoading(true);
+    let hasCache = false;
+    try {
+      const raw = localStorage.getItem('swinglab_boot');
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached && Array.isArray(cached.sectors) && Array.isArray(cached.assets)) {
+          setSectors(cached.sectors);
+          setAssets(cached.assets);
+          hasCache = true;
+          setBootCached(true);
+          setLoading(false);
+        }
+      }
+    } catch {}
+    if (!hasCache) setLoading(true);
     const result = await api.fetchSectorsAndAssets(250);
     if (mountedRef.current && result) {
       setSectors(result.sectors);
       setAssets(result.assets);
+      try {
+        localStorage.setItem('swinglab_boot', JSON.stringify({
+          sectors: result.sectors, assets: result.assets, ts: Date.now(),
+        }));
+      } catch {}
     }
     if (mountedRef.current) setLoading(false);
   }, []);
@@ -128,6 +150,11 @@ function App() {
     if (!mountedRef.current || !result) return;
     setSectors(result.sectors);
     setAssets(result.assets);
+    try {
+      localStorage.setItem('swinglab_boot', JSON.stringify({
+        sectors: result.sectors, assets: result.assets, ts: Date.now(),
+      }));
+    } catch {}
   }, []);
 
   const refreshStockOverview = useCallback(async () => {
