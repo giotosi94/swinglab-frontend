@@ -13,6 +13,17 @@ export default function Navbar({
     const searchRef = useRef(null);
   const dropdownRef = useRef(null);
   const [systemOnline, setSystemOnline] = useState(false);
+  const [narrow, setNarrow] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)');
+    const apply = () => setNarrow(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
 
   useEffect(() => {
     const check = async () => {
@@ -110,7 +121,8 @@ export default function Navbar({
   };
 
   // Highlight matching characters
-  const highlightMatch = (text, query) => {
+  const highlightMatch = (text, query, active) => {
+    if (!text) return null;
     if (!query) return text;
     const q = query.toLowerCase();
     const idx = text.toLowerCase().indexOf(q);
@@ -118,7 +130,9 @@ export default function Navbar({
     return (
       <>
         {text.slice(0, idx)}
-        <span style={{ color: '#3b82f6', fontWeight: 700 }}>{text.slice(idx, idx + q.length)}</span>
+        <span style={{ color: active ? '#fde68a' : '#93c5fd', fontWeight: 800 }}>
+          {text.slice(idx, idx + q.length)}
+        </span>
         {text.slice(idx + q.length)}
       </>
     );
@@ -203,7 +217,7 @@ export default function Navbar({
       </div>
 
       {/* 🆕 v4.2 — Search with autocomplete dropdown */}
-      <div ref={searchRef} style={{ display: 'flex', gap: 6, position: 'relative' }}>
+      <div ref={searchRef} style={{ display: 'flex', gap: 6, position: 'relative', flex: narrow ? '1 1 100%' : '0 0 auto', minWidth: 0 }}>
         <input
           value={searchQuery}
           onChange={(e) => {
@@ -212,15 +226,17 @@ export default function Navbar({
           }}
           onFocus={() => setShowDropdown(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search ticker or name..."
+          placeholder="Cerca ticker..."
           style={{
-            padding: '6px 10px',
+            padding: '8px 10px',
             borderRadius: 6,
             border: '1px solid #334155',
             background: '#1e293b',
             color: 'white',
-            fontSize: 12,
-            width: 200,
+            fontSize: 16,
+            width: narrow ? 'auto' : 200,
+            flex: narrow ? 1 : undefined,
+            minWidth: 0,
           }}
         />
         <button
@@ -246,12 +262,14 @@ export default function Navbar({
             style={{
               position: 'absolute',
               top: '100%',
+              left: narrow ? 0 : 'auto',
               right: 0,
               marginTop: 4,
-              width: 320,
-              maxHeight: 400,
+              width: narrow ? '100%' : 320,
+              maxWidth: 'calc(100vw - 28px)',
+              maxHeight: narrow ? 220 : 400,
               overflowY: 'auto',
-              background: '#1e293b',
+              background: '#0f172a',
               border: '1px solid #334155',
               borderRadius: 8,
               boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
@@ -264,42 +282,44 @@ export default function Navbar({
                 onClick={() => handleSelectTicker(t.ticker)}
                 onMouseEnter={() => setSelectedIndex(i)}
                 style={{
-                  padding: '8px 12px',
+                  padding: '10px 12px',
                   cursor: 'pointer',
-                  background: i === selectedIndex ? '#3b82f6' : 'transparent',
-                  borderBottom: i < filteredTickers.length - 1 ? '1px solid #334155' : 'none',
+                  background: i === selectedIndex ? '#1e3a8a' : 'transparent',
+                  borderBottom: i < filteredTickers.length - 1 ? '1px solid #1e293b' : 'none',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: 8,
-                  transition: 'background 0.1s',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
                   <span style={{
-                    fontWeight: 700,
-                    color: i === selectedIndex ? 'white' : '#3b82f6',
-                    fontSize: 13,
+                    fontWeight: 800,
+                    color: '#f8fafc',
+                    fontSize: 14,
+                    letterSpacing: 0.3,
                   }}>
-                    {highlightMatch(t.ticker, searchQuery)}
+                    {highlightMatch(t.ticker, searchQuery, i === selectedIndex)}
                   </span>
-                  <span style={{
-                    fontSize: 11,
-                    color: i === selectedIndex ? 'rgba(255,255,255,0.85)' : '#94a3b8',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}>
-                    {highlightMatch(t.name, searchQuery)}
-                  </span>
+                  {t.name && t.name.toUpperCase() !== t.ticker.toUpperCase() && (
+                    <span style={{
+                      fontSize: 11,
+                      color: '#cbd5e1',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}>
+                      {highlightMatch(t.name, searchQuery, i === selectedIndex)}
+                    </span>
+                  )}
                 </div>
                 {t.sector && (
                   <span style={{
-                    fontSize: 9,
+                    fontSize: 10,
                     padding: '2px 6px',
                     borderRadius: 4,
-                    background: i === selectedIndex ? 'rgba(255,255,255,0.2)' : '#0f172a',
-                    color: i === selectedIndex ? 'white' : '#64748b',
+                    background: '#0f172a',
+                    color: '#94a3b8',
                     fontWeight: 700,
                     flexShrink: 0,
                   }}>
@@ -316,7 +336,7 @@ export default function Navbar({
               borderTop: '1px solid #334155',
               textAlign: 'center',
             }}>
-              ↑↓ Navigate · Enter to select · Esc to close
+              {narrow ? 'Tocca per aprire' : '↑↓ Navigate · Enter to select · Esc to close'}
             </div>
           </div>
         )}
