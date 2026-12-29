@@ -124,8 +124,8 @@ export default function AgentFloor({
             <div style={{ color: '#7dd3fc', fontSize: 11, fontWeight: 800, letterSpacing: 1.4 }}>FLUSSO</div>
             <h2 style={{ margin: '8px 0 8px', fontSize: 28, letterSpacing: -0.6, color: C.text }}>Un giro, cinque mani</h2>
             <p style={{ margin: 0, color: C.muted, fontSize: 14, lineHeight: 1.6 }}>
-              Macro legge. Alpha sceglie. Risk autorizza. APM gestisce ciò che è aperto. Executor esegue.
-              Nessuno dei cinque compra se il precedente ha detto no.
+              Macro legge. Alpha sceglie: da lì partono Max, Trend e Short. Risk autorizza. APM gestisce ciò che è aperto. Executor esegue.
+              ML e LLM non comprano.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

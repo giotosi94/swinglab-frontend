@@ -25,7 +25,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('it-IT');
 }
 
-export default function MlModelsPanel() {
+export default function MlModelsPanel({ embedded = false }) {
   const [mlXgb, setMlXgb] = useState({ production: null, versions: [] });
   const [mlTrend, setMlTrend] = useState({ production: null, versions: [] });
   const [mlBusy, setMlBusy] = useState(false);
@@ -178,18 +178,16 @@ export default function MlModelsPanel() {
   }
 
   return (
-    <section style={{ ...panel, padding: 16, marginBottom: 14, borderLeft: `3px solid ${COLORS.blue}` }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div>
-          <div style={{ color: COLORS.blue, fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' }}>
-            Modelli
+    <section style={embedded ? {} : { ...panel, padding: 16, marginBottom: 14, borderLeft: `3px solid ${COLORS.blue}` }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        {!embedded && (
+          <div>
+            <div style={{ color: COLORS.blue, fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' }}>
+              Modelli
+            </div>
+            <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Due modelli, un voto ciascuno</h3>
           </div>
-          <h3 style={{ margin: '4px 0 6px', fontSize: 16 }}>Due modelli, un voto ciascuno</h3>
-          <div style={{ color: COLORS.muted, fontSize: 12, lineHeight: 1.6, maxWidth: 640 }}>
-            Il primo stima se un ingresso finisce in guadagno. Il secondo stima se il titolo sale nei cinque giorni successivi.
-            Non comprano da soli: Alpha li usa come un voto in più. La domenica si riallenano. In produzione resta una sola versione. Le altre si possono promuovere o rimettere quella di prima.
-          </div>
-        </div>
+        )}
         <button
           onClick={handleRetrain}
           disabled={mlBusy}
