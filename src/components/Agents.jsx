@@ -208,7 +208,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
         const inTrigger = ['ARMED', 'TRIGGERED', 'WAIT_RETEST', 'CONFIRMED_4H'].includes(item.plan_status);
         return { ...item, missingMax, maxPct, missingAlpha, alphaPct, inTrigger };
       })
-      .filter((item) => item.maxPct >= 60 || item.inTrigger)
+      .filter((item) => (item.maxPct >= 60 || item.inTrigger) && !(item.rejection_reasons || []).includes('CYCLE_UPPER_EXTENDED'))
       .sort((a, b) => b.maxPct - a.maxPct || (b.max_score || 0) - (a.max_score || 0))
       .slice(0, 8);
   }, [maxShadow]);
@@ -473,7 +473,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
             <Kpi label="In attesa" value={alphaCounts.WOULD_WAIT || 0} color={COLORS.amber} />
             <Kpi label="Scartati" value={alphaCounts.WOULD_REJECT || 0} color={COLORS.red} />
           </div>
-          <Section title="Vicini all’acquisto" hint="Percentuale della sequenza già fatta. Sotto il 60% non compare.">
+          <Section title="Vicini all’acquisto" hint="Sequenza fatta almeno al 60%. Chi è già sui massimi non compare.">
             {nearBuy.length === 0 && <Empty>Nessuno oltre il 60%.</Empty>}
             {nearBuy.map((row) => (
               <div key={row.ticker} style={{ ...compactCard, marginBottom: 8 }}>
