@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PipelineMap, StackMap, RiskMap } from './SystemMaps';
+import { PipelineMap, AgentsMap, MaxMap, StackMap, RiskMap } from './SystemMaps';
 
 const C = {
   card: '#0b1220', card2: '#0f172a', border: '#1e293b', text: '#f1f5f9',
@@ -106,7 +106,7 @@ export default function Guide() {
           right: -60, top: -70, pointerEvents: 'none',
         }} />
         <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1.2 }}>
-          SWINGLAB · MANUALE DI SISTEMA v6.0
+          SWINGLAB · MANUALE DI SISTEMA v6.1
         </div>
         <h1 style={{ margin: '10px 0 10px', color: C.text, fontSize: 25, lineHeight: 1.25 }}>
           Manuale operativo completo
@@ -115,7 +115,7 @@ export default function Guide() {
           Documento tecnico basato sul codice di produzione (FastAPI + MongoDB + Alpaca + React).
           Descrive architettura, agenti, indicatori Alpha, risk engine, canali, LLM, operatività 23/5 e limiti.
           Ambiente attuale: <strong style={{ color: C.green }}>Alpaca paper</strong>.
-          Se non leggi <strong style={{ color: C.cyan }}>v6.0</strong> → hard refresh.
+          Se non leggi <strong style={{ color: C.cyan }}>v6.1</strong> → hard refresh.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
           {[['LIVE', 'esecuzione paper'], ['SHADOW', 'valuta senza comprare'], ['GATED', 'live solo con flag'], ['RISK', 'vincolo hard']].map(([k, t]) => (
@@ -126,10 +126,21 @@ export default function Guide() {
         </div>
       </div>
 
-      <Section title="1 · Mappa interattiva — Pipeline" subtitle="Trascina i nodi · zoom · minimap (React Flow)" color={C.cyan} defaultOpen>
+      <Section title="1 · Chi fa cosa" subtitle="Un agente, un mandato. Nessuno fa il lavoro dell’altro." color={C.cyan} defaultOpen>
         <p style={{ marginTop: 0 }}>
-          Flusso reale di <code>Orchestrator.run</code>. I candidati nascono in Alpha, il capitale si autorizza solo in Risk,
-          gli ordini partono dall’Executor. APM gestisce le posizioni aperte anche nel tick 23/5.
+          Macro dice il regime. Alpha sceglie i titoli. Risk autorizza il capitale. Executor manda l’ordine.
+          APM gestisce quello che è già aperto. Max è il canale della base: non compra un titolo già sui massimi.
+        </p>
+        <AgentsMap />
+        <p style={{ marginBottom: 0, marginTop: 10, fontSize: 11.5, color: C.dim }}>
+          Trascina i nodi se vuoi. Il flusso è da sinistra a destra, poi in gestione.
+        </p>
+      </Section>
+
+      <Section title="2 · Pipeline di una run" subtitle="Dal contesto all’ordine" color={C.blue} defaultOpen>
+        <p style={{ marginTop: 0 }}>
+          I candidati nascono in Alpha. Il capitale si autorizza solo in Risk. Gli ordini partono dall’Executor.
+          APM gestisce le posizioni aperte anche nel tick 23/5.
         </p>
         <PipelineMap />
         <p style={{ marginBottom: 0, marginTop: 10, fontSize: 11.5, color: C.dim }}>
@@ -137,7 +148,7 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="2 · Mappa interattiva — Stack applicativo" subtitle="Frontend → API → dati/broker → intelligence" color={C.blue} defaultOpen>
+      <Section title="3 · Stack applicativo" subtitle="Frontend → API → dati/broker → intelligence" color={C.blue} defaultOpen>
         <p style={{ marginTop: 0 }}>
           L’app è uno stack a strati. La UI non decide i trade: parla con l’API. L’API orchestra agenti,
           legge MongoDB, parla con Alpaca e (solo per il testo) con gli LLM.
@@ -145,14 +156,14 @@ export default function Guide() {
         <StackMap />
       </Section>
 
-      <Section title="3 · Mappa interattiva — Risk gate" subtitle="Da candidato a approved" color={C.red} defaultOpen>
+      <Section title="4 · Risk gate" subtitle="Da candidato a approved" color={C.red} defaultOpen>
         <p style={{ marginTop: 0 }}>
           Nessun notional viene inviato al broker se uno dei gate fallisce. Metals: GLD+SLV combinati ≤ 10% equity.
         </p>
         <RiskMap />
       </Section>
 
-      <Section title="4 · Perimetro reale del prodotto" color={C.gold} defaultOpen>
+      <Section title="5 · Perimetro reale del prodotto" color={C.gold} defaultOpen>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li><strong style={{ color: C.text }}>Universo:</strong> ~300 equity USA in 11 settori (mappa tipo XLK, XLF, XLV, XLI, XLY, XLP, XLE, XLU, XLB, XLC…). SPY/QQQ/IWM/RSP sono riferimenti macro e di relative strength, non il paniere primario di stock-picking.</li>
           <li><strong style={{ color: C.text }}>Metalli:</strong> GLD e SLV nello stesso pipeline dati/analisi, con sleeve Risk max 10% equity combinata.</li>
@@ -162,7 +173,7 @@ export default function Guide() {
         </ul>
       </Section>
 
-      <Section title="5 · Pipeline dettagliata (una run completa)" color={C.blue} defaultOpen>
+      <Section title="6 · Pipeline dettagliata" color={C.blue} defaultOpen>
         <ol style={{ margin: 0, paddingLeft: 18 }}>
           <li><strong style={{ color: C.text }}>Alpaca snapshot</strong> — equity, cash, buying power, posizioni. Se Alpaca non risponde, la pipeline si interrompe.</li>
           <li><strong style={{ color: C.text }}>MacroAnalyst</strong> — market context: regime, confidence, exposure_multiplier, breadth, volatilità, leadership, rotazione, focus/avoid sectors, crash radar, bottom detector settoriale.</li>
@@ -178,12 +189,12 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="6 · Agenti — mandati e confini" color={C.green} defaultOpen>
+      <Section title="7 · Agenti — mandati e confini" color={C.green} defaultOpen>
         <AgentCard name="MacroAnalyst" badge="LIVE" color={C.cyan}
           does="Classifica regime (con isteresi), leadership, flow settoriale, crash radar. Produce exposure_multiplier usato a valle."
           not="Non invia ordini. Non dimensiona le posizioni." />
         <AgentCard name="AlphaStrategist" badge="LIVE" color={C.blue}
-          does="Confluence multi-fattore, candidati long, sell signals, channel assignment, integrazione ML e Max Strategy shadow."
+          does="Confluence, candidati long, sell signals, canali. Max entra solo se la base è fatta, il prezzo è sopra il POC e non è sui massimi."
           not="Non autorizza il capitale. Non parla con Alpaca." />
         <AgentCard name="RiskManager" badge="RISK" color={C.red}
           does="Loss limits, vincoli di portafoglio, DPS, Kelly, slot canali, metals 10%, notional sizing, Max risk shadow."
@@ -200,7 +211,7 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="7 · Alpha — indicatori, setup score, confluence" color={C.green} defaultOpen>
+      <Section title="8 · Alpha — indicatori e confluence" color={C.green} defaultOpen>
         <p style={{ marginTop: 0 }}>
           Il data layer (<code>data_fetcher</code>) calcola feature tecniche per ticker. Alpha costruisce un
           <strong style={{ color: C.text }}> confluence score multi-fattore</strong> e filtra sotto soglia
@@ -242,11 +253,11 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="8 · Canali di alpha" color={C.amber} defaultOpen>
+      <Section title="9 · Canali" color={C.amber} defaultOpen>
         <div style={{ display: 'grid', gap: 10 }}>
           {[
             ['ALPHA', 'LIVE', C.blue, 'Canale principale di stock-picking su pullback/setup multi-fattore (confluence). Usa gli slot residuali di portafoglio.'],
-            ['MAX Strategy', 'SHADOW', C.amber, 'Structure multi-timeframe (weekly POC / daily / 4H). Shadow sizing WOULD_APPROVE/REDUCE/REJECT. Live solo con max_live_enabled + slot dedicati.'],
+            ['MAX Strategy', 'LIVE', C.amber, 'Base dopo la discesa: prezzo fermo, momentum, volumi, shift POC, candela daily. Veto se è entro il 15% dai massimi. Lista e Telegram sulla stessa regola.'],
             ['TREND', 'GATED', C.purple, 'Leadership / trend-following. Live subordinato a trend_live_enabled e slot nel RiskManager.'],
             ['Crash Deploy', 'GATED', C.red, 'Path opzionale su stress estremo (Settings). Non è il default di stock-picking.'],
             ['METALS GLD/SLV', 'NEW', C.gold, 'Stesso pipeline dati/analisi. Vincolo di portafoglio: esposizione combinata max 10% equity.'],
@@ -264,30 +275,46 @@ export default function Guide() {
           ))}
         </div>
         <p style={{ marginBottom: 0, marginTop: 12 }}>
-          <strong style={{ color: C.text }}>Punto critico:</strong> “presente nel codice” non significa “sempre live”.
-          MAX/TREND hanno interruttori e slot. Lo shadow Max scrive decisioni ipotetiche anche a esecuzione off.
+          <strong style={{ color: C.text }}>Punto critico:</strong> un canale acceso non compra da solo.
+          Max compra solo se la base è completa e il prezzo non è sui massimi. Trend ha il suo interruttore e i suoi slot.
         </p>
       </Section>
 
-      <Section title="9 · Max Strategy — structure engine" color={C.amber}>
+      <Section title="10 · Max — la base" color={C.amber} defaultOpen>
         <p style={{ marginTop: 0 }}>
-          Motore dedicato di market structure (volume profile / POC / VAH/VAL, fasi weekly, trigger daily/4H).
-          Non è un generico buy-the-dip.
+          Max compra solo una base dopo una discesa. Non compra un titolo già sui massimi.
+          Lista agenti e Telegram usano la stessa regola: se non è in lista, non parte l’alert.
         </p>
-        <div style={{
-          background: C.card2, borderRadius: 12, padding: 12, border: `1px solid ${C.border}`,
-          fontFamily: 'ui-monospace, monospace', fontSize: 11.5, color: C.text, lineHeight: 1.8,
-        }}>
-          ARMED → TRIGGERED → CONFIRMED_4H / CONFIRMED_DAILY / WAIT_RETEST
-          → INVALIDATED · EXPIRED · CLOSED
+        <MaxMap />
+        <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+          {[
+            ['1 · Prezzo fermo', 'Niente nuovi minimi sulla gamba. La discesa si è arrestata.'],
+            ['2 · Momentum', 'Il prezzo ha girato: sopra la media corta e sopra il minimo.'],
+            ['3 · Base di volumi', 'Sul minimo si è scambiato volume. Non è un rimbalzo vuoto.'],
+            ['4 · Shift del POC', 'Il punto di controllo sale rispetto alla discesa. Il valore si è spostato.'],
+            ['5 · Candela daily', 'Verde, sopra la mensola della base, range decente, chiusura alta, volume sopra la media. È l’unica candela che dichiara la rottura.'],
+          ].map(([t, d]) => (
+            <div key={t} style={{ background: C.card2, borderRadius: 12, padding: '10px 12px', border: `1px solid ${C.border}` }}>
+              <div style={{ color: C.amber, fontWeight: 800, fontSize: 13 }}>{t}</div>
+              <div style={{ color: C.muted, fontSize: 12.5, marginTop: 3, lineHeight: 1.5 }}>{d}</div>
+            </div>
+          ))}
         </div>
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
-          Risk shadow: budget di rischio, tranche, rejection reasons (già open, settore pieno, regime CRASH, …).
-          Live gated: prezzo tra trigger e maximum entry, piano qualificato, regime diverso da CRASH, slot liberi.
+        <p style={{ marginTop: 12 }}>
+          <strong style={{ color: C.text }}>Veto sui massimi.</strong> Se il prezzo è entro il 15% dal massimo della gamba, non compra e non manda alert.
+          Non conta dove sta nel range di dieci anni. Conta se è già su.
+        </p>
+        <p style={{ marginTop: 8 }}>
+          <strong style={{ color: C.text }}>4h solo dopo.</strong> La rottura è daily. Il 4h non la dichiara.
+          Se il daily ha rotto e il 4h è già rientrato sotto la mensola, l’ingresso aspetta. Se il 4h tiene, o non c’è, vale il daily.
+        </p>
+        <p style={{ marginBottom: 0 }}>
+          La profondità della discesa non è un filtro. Una base pulita al 20% dal massimo è valida.
+          I target sono i livelli del grafico: massimi precedenti, vecchio POC, ATH. Non un multiplo fisso dell’ATR.
         </p>
       </Section>
 
-      <Section title="10 · RiskManager — motore di capitale" color={C.red} defaultOpen>
+      <Section title="11 · RiskManager" color={C.red} defaultOpen>
         <ul style={{ margin: '0 0 12px 18px' }}>
           <li>Daily / weekly loss limit e drawdown → allowed · caution · reduced · <strong>stopped</strong></li>
           <li>Max posizioni aperte e max per settore</li>
@@ -309,7 +336,7 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="11 · LLM — Desk Brief e limiti" color={C.purple} defaultOpen>
+      <Section title="12 · LLM" color={C.purple} defaultOpen>
         <p style={{ marginTop: 0 }}>
           Catena reale: <strong style={{ color: C.text }}>Gemini → Groq → Cerebras</strong>.
           Liste di modelli candidati; 404 → modello successivo; 429 → provider esaurito per la giornata.
@@ -322,7 +349,7 @@ export default function Guide() {
         </ul>
       </Section>
 
-      <Section title="12 · Dati, ML e Learning Machine" color={C.cyan}>
+      <Section title="13 · Dati e ML" color={C.cyan}>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li><strong style={{ color: C.text }}>Feature store:</strong> MongoDB (assets, bars, trades, pending orders, agent_state, SharedBrain).</li>
           <li><strong style={{ color: C.text }}>ML:</strong> predizioni setup e trend (versioning / promote / rollback). Entranon in DPS e ranking Alpha — non sono un ordine automatico standalone.</li>
@@ -330,7 +357,7 @@ export default function Guide() {
         </ul>
       </Section>
 
-      <Section title="13 · Backtest interni (non auditati)" color={C.purple}>
+      <Section title="14 · Backtest interni" color={C.purple}>
         <p style={{ marginTop: 0 }}>
           Numeri dal Backtest Lab interno. Non sono performance live certificate.
         </p>
@@ -363,7 +390,7 @@ export default function Guide() {
         </p>
       </Section>
 
-      <Section title="14 · Stato onesto delle componenti" color={C.dim} defaultOpen>
+      <Section title="15 · Stato delle componenti" color={C.dim} defaultOpen>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
             <thead>
@@ -397,7 +424,7 @@ export default function Guide() {
         </div>
       </Section>
 
-      <Section title="15 · Cosa un investitore deve mettere in discussione" color={C.pink} defaultOpen>
+      <Section title="16 · Cosa mettere in discussione" color={C.pink} defaultOpen>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           <li>Paper ≠ live: slippage, reject, liquidità cambiano fuori dal paper.</li>
           <li>LLM di terzi: solo layer narrativo, ma soggetto a quote/rate-limit.</li>

@@ -3,40 +3,36 @@ import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   MarkerType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 
-const nodeBase = {
-  borderRadius: 12,
-  padding: '10px 14px',
-  fontSize: 11,
-  fontWeight: 700,
-  color: '#f1f5f9',
-  border: '1px solid #334155',
-  minWidth: 120,
-  textAlign: 'center',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
-};
-
-function n(id, label, x, y, color, sub) {
+function n(id, label, x, y, color, sub, role) {
   return {
     id,
     position: { x, y },
     data: {
       label: (
-        <div>
-          <div style={{ color, fontWeight: 800 }}>{label}</div>
-          {sub && <div style={{ color: '#94a3b8', fontSize: 9.5, fontWeight: 500, marginTop: 3 }}>{sub}</div>}
+        <div style={{ textAlign: 'left', minWidth: 132 }}>
+          {role && (
+            <div style={{
+              color, fontSize: 9, fontWeight: 800, letterSpacing: 0.8,
+              textTransform: 'uppercase', marginBottom: 4,
+            }}>{role}</div>
+          )}
+          <div style={{ color: '#f8fafc', fontWeight: 800, fontSize: 13, lineHeight: 1.2 }}>{label}</div>
+          {sub && <div style={{ color: '#94a3b8', fontSize: 10.5, fontWeight: 500, marginTop: 4, lineHeight: 1.35 }}>{sub}</div>}
         </div>
       ),
     },
     style: {
-      ...nodeBase,
-      background: `linear-gradient(145deg, ${color}22, #0f172a)`,
-      borderColor: `${color}88`,
-      boxShadow: `0 0 20px ${color}22, 0 8px 24px rgba(0,0,0,0.35)`,
+      borderRadius: 14,
+      padding: '12px 14px',
+      background: '#0c1220',
+      border: `1px solid ${color}55`,
+      borderLeft: `3px solid ${color}`,
+      boxShadow: '0 10px 28px rgba(0,0,0,0.28)',
+      width: 168,
     },
   };
 }
@@ -47,15 +43,15 @@ function e(id, source, target, label) {
     source,
     target,
     label,
-    animated: true,
-    style: { stroke: '#64748b', strokeWidth: 1.6 },
-    labelStyle: { fill: '#94a3b8', fontSize: 9, fontWeight: 600 },
-    labelBgStyle: { fill: '#0f172a', fillOpacity: 0.9 },
-    markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b', width: 16, height: 16 },
+    style: { stroke: '#475569', strokeWidth: 1.4 },
+    labelStyle: { fill: '#cbd5e1', fontSize: 10, fontWeight: 600 },
+    labelBgStyle: { fill: '#0c1220', fillOpacity: 0.95 },
+    labelBgPadding: [6, 3],
+    markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b', width: 14, height: 14 },
   };
 }
 
-function MapShell({ height = 360, children }) {
+function MapShell({ height = 420, children }) {
   return (
     <div style={{
       height,
@@ -71,49 +67,88 @@ function MapShell({ height = 360, children }) {
 
 export function PipelineMap() {
   const nodes = useMemo(() => [
-    n('alpaca', 'Alpaca', 20, 20, '#22d3ee', 'equity · positions'),
-    n('macro', 'MacroAnalyst', 20, 110, '#3b82f6', 'regime · exposure'),
-    n('alpha', 'AlphaStrategist', 20, 200, '#22c55e', 'confluence · channels'),
-    n('risk', 'RiskManager', 20, 290, '#ef4444', 'DPS · Kelly · limits'),
-    n('apm', 'APM', 220, 290, '#f59e0b', 'stops · scale-out'),
-    n('exec', 'Executor', 20, 380, '#ec4899', 'orders · reconcile'),
-    n('brief', 'Desk Brief', 220, 380, '#a78bfa', 'LLM · Telegram'),
-    n('mongo', 'MongoDB', 220, 110, '#14b8a6', 'features · state'),
-    n('tick', 'Positions tick', 220, 200, '#eab308', '23/5 · ~15 min'),
+    n('macro', 'MacroAnalyst', 20, 40, '#22d3ee', 'Regime e esposizione', 'Contesto'),
+    n('alpha', 'AlphaStrategist', 250, 40, '#3b82f6', 'Canali e candidati', 'Selezione'),
+    n('risk', 'RiskManager', 480, 40, '#ef4444', 'Size, limiti, slot', 'Capitale'),
+    n('exec', 'Executor', 710, 40, '#f59e0b', 'Ordini Alpaca', 'Esecuzione'),
+    n('apm', 'APM', 480, 190, '#22c55e', 'Stop, target, trailing', 'Gestione'),
+    n('brief', 'Desk + Telegram', 710, 190, '#a78bfa', 'Narrativa e alert', 'Output'),
   ], []);
 
   const edges = useMemo(() => [
-    e('e1', 'alpaca', 'macro', 'snapshot'),
-    e('e2', 'macro', 'alpha', 'context'),
-    e('e3', 'alpha', 'risk', 'candidates'),
-    e('e4', 'risk', 'exec', 'approved'),
-    e('e5', 'risk', 'apm', 'book'),
-    e('e6', 'apm', 'exec', 'exits'),
-    e('e7', 'exec', 'brief', 'fills'),
-    e('e8', 'mongo', 'alpha', 'features'),
-    e('e9', 'tick', 'apm', 'force APM'),
-    e('e10', 'alpaca', 'tick', 'session'),
+    e('e1', 'macro', 'alpha', 'contesto'),
+    e('e2', 'alpha', 'risk', 'candidati'),
+    e('e3', 'risk', 'exec', 'approved'),
+    e('e4', 'exec', 'apm', 'fill'),
+    e('e5', 'apm', 'brief', 'stato'),
+    e('e6', 'alpha', 'brief', 'watch'),
   ], []);
 
   return (
-    <MapShell height={480}>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        fitView
-        minZoom={0.4}
-        maxZoom={1.6}
-        proOptions={{ hideAttribution: true }}
-        nodesDraggable
-        elementsSelectable
-      >
-        <Background color="#1e293b" gap={18} size={1} />
+    <MapShell height={340}>
+      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.35} maxZoom={1.4} proOptions={{ hideAttribution: true }} nodesDraggable elementsSelectable>
+        <Background color="#1e293b" gap={22} size={1} />
         <Controls showInteractive={false} />
-        <MiniMap
-          nodeColor={() => '#334155'}
-          maskColor="rgba(7,11,20,0.75)"
-          style={{ background: '#0f172a' }}
-        />
+      </ReactFlow>
+    </MapShell>
+  );
+}
+
+export function AgentsMap() {
+  const nodes = useMemo(() => [
+    n('m', 'MacroAnalyst', 16, 30, '#22d3ee', 'Non ordina. Dice il regime.', '1'),
+    n('a', 'AlphaStrategist', 220, 30, '#3b82f6', 'Non dimensiona. Sceglie i titoli.', '2'),
+    n('r', 'RiskManager', 424, 30, '#ef4444', 'Non cerca alpha. Autorizza il size.', '3'),
+    n('e', 'Executor', 628, 30, '#f59e0b', 'Non decide. Manda l’ordine.', '4'),
+    n('p', 'APM', 220, 190, '#22c55e', 'Non apre idee. Gestisce il libro.', '5'),
+    n('x', 'Max', 424, 190, '#eab308', 'Base, POC, candela daily. Non compra sui massimi.', 'Canale'),
+  ], []);
+
+  const edges = useMemo(() => [
+    e('a1', 'm', 'a'),
+    e('a2', 'a', 'r'),
+    e('a3', 'r', 'e'),
+    e('a4', 'e', 'p'),
+    e('a5', 'x', 'a', 'sequenza'),
+  ], []);
+
+  return (
+    <MapShell height={360}>
+      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.35} maxZoom={1.4} proOptions={{ hideAttribution: true }} nodesDraggable elementsSelectable>
+        <Background color="#1e293b" gap={22} size={1} />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+    </MapShell>
+  );
+}
+
+export function MaxMap() {
+  const nodes = useMemo(() => [
+    n('s', 'Prezzo fermo', 16, 24, '#22d3ee', 'Niente nuovi minimi', '1'),
+    n('m', 'Momentum', 210, 24, '#3b82f6', 'La discesa ha girato', '2'),
+    n('v', 'Base volumi', 404, 24, '#22c55e', 'Accumulo sul minimo', '3'),
+    n('p', 'Shift POC', 598, 24, '#a78bfa', 'Il valore sale', '4'),
+    n('c', 'Candela daily', 16, 170, '#f59e0b', 'Chiude sopra la mensola', '5'),
+    n('h', 'Non sui massimi', 210, 170, '#ef4444', 'Oltre il 15% dal picco', 'Veto'),
+    n('t', 'Timing 4h', 404, 170, '#eab308', 'Solo se il daily ha rotto', 'Dopo'),
+    n('b', 'Buy', 598, 170, '#22c55e', 'Lista e Telegram uguali', 'Ingresso'),
+  ], []);
+
+  const edges = useMemo(() => [
+    e('m1', 's', 'm'),
+    e('m2', 'm', 'v'),
+    e('m3', 'v', 'p'),
+    e('m4', 'p', 'c'),
+    e('m5', 'c', 'h'),
+    e('m6', 'h', 't'),
+    e('m7', 't', 'b'),
+  ], []);
+
+  return (
+    <MapShell height={340}>
+      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.35} maxZoom={1.4} proOptions={{ hideAttribution: true }} nodesDraggable elementsSelectable>
+        <Background color="#1e293b" gap={22} size={1} />
+        <Controls showInteractive={false} />
       </ReactFlow>
     </MapShell>
   );
@@ -121,29 +156,25 @@ export function PipelineMap() {
 
 export function StackMap() {
   const nodes = useMemo(() => [
-    n('fe', 'Frontend', 160, 10, '#22d3ee', 'React · Vercel'),
-    n('api', 'Backend API', 160, 110, '#3b82f6', 'FastAPI · Render'),
-    n('db', 'MongoDB', 40, 220, '#22c55e', 'assets · trades'),
-    n('broker', 'Alpaca Paper', 280, 220, '#f59e0b', 'orders · 23/5'),
-    n('llm', 'LLM chain', 40, 330, '#a78bfa', 'Gemini→Groq→Cerebras'),
-    n('ml', 'ML models', 280, 330, '#ec4899', 'setup · trend'),
+    n('fe', 'Frontend', 180, 16, '#22d3ee', 'React · Vercel', 'UI'),
+    n('api', 'Backend', 180, 140, '#3b82f6', 'FastAPI · Render', 'API'),
+    n('db', 'MongoDB', 16, 264, '#22c55e', 'Barre, stato, trade', 'Dati'),
+    n('br', 'Alpaca', 180, 264, '#f59e0b', 'Paper · 23/5', 'Broker'),
+    n('ml', 'ML + LLM', 344, 264, '#a78bfa', 'Score e desk brief', 'Supporto'),
   ], []);
 
   const edges = useMemo(() => [
-    e('s1', 'fe', 'api', 'HTTPS'),
-    e('s2', 'api', 'db', 'read/write'),
-    e('s3', 'api', 'broker', 'trade'),
-    e('s4', 'api', 'llm', 'desk brief'),
-    e('s5', 'api', 'ml', 'scores'),
-    e('s6', 'db', 'api', 'features'),
+    e('s1', 'fe', 'api'),
+    e('s2', 'api', 'db'),
+    e('s3', 'api', 'br'),
+    e('s4', 'api', 'ml'),
   ], []);
 
   return (
-    <MapShell height={420}>
-      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.45} maxZoom={1.5} proOptions={{ hideAttribution: true }}>
-        <Background color="#1e293b" gap={18} size={1} />
+    <MapShell height={400}>
+      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.4} maxZoom={1.4} proOptions={{ hideAttribution: true }} nodesDraggable elementsSelectable>
+        <Background color="#1e293b" gap={22} size={1} />
         <Controls showInteractive={false} />
-        <MiniMap nodeColor={() => '#334155'} maskColor="rgba(7,11,20,0.75)" style={{ background: '#0f172a' }} />
       </ReactFlow>
     </MapShell>
   );
@@ -151,30 +182,26 @@ export function StackMap() {
 
 export function RiskMap() {
   const nodes = useMemo(() => [
-    n('cand', 'Candidato', 160, 10, '#22c55e', 'Alpha / Max / Trend'),
-    n('loss', 'Loss limits', 20, 110, '#ef4444', 'stopped?'),
-    n('pos', 'Portfolio', 160, 110, '#f59e0b', 'max / sector / open'),
-    n('ch', 'Channel slots', 300, 110, '#a78bfa', 'MAX/TREND live'),
-    n('rr', 'R/R + size', 80, 210, '#3b82f6', 'DPS × Kelly'),
-    n('met', 'Metals 10%', 240, 210, '#eab308', 'GLD+SLV room'),
-    n('ok', 'APPROVED', 160, 310, '#22c55e', '→ Executor'),
+    n('c', 'Candidato', 180, 16, '#22c55e', 'Max, Alpha o Trend', 'Ingresso'),
+    n('l', 'Loss limits', 16, 150, '#ef4444', 'Se stopped, niente nuovi buy', '1'),
+    n('p', 'Portafoglio', 180, 150, '#f59e0b', 'Max posizioni e settore', '2'),
+    n('s', 'Slot canale', 344, 150, '#a78bfa', 'MAX e TREND hanno un tetto', '3'),
+    n('ok', 'Approved', 180, 284, '#22c55e', 'Size e ordine', 'Esito'),
   ], []);
 
   const edges = useMemo(() => [
-    e('r1', 'cand', 'loss'),
-    e('r2', 'cand', 'pos'),
-    e('r3', 'cand', 'ch'),
-    e('r4', 'loss', 'rr', 'ok'),
-    e('r5', 'pos', 'rr', 'ok'),
-    e('r6', 'ch', 'met', 'ok'),
-    e('r7', 'rr', 'ok', 'size'),
-    e('r8', 'met', 'ok', 'clamp'),
+    e('r1', 'c', 'l'),
+    e('r2', 'c', 'p'),
+    e('r3', 'c', 's'),
+    e('r4', 'l', 'ok'),
+    e('r5', 'p', 'ok'),
+    e('r6', 's', 'ok'),
   ], []);
 
   return (
     <MapShell height={400}>
-      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.45} maxZoom={1.5} proOptions={{ hideAttribution: true }}>
-        <Background color="#1e293b" gap={18} size={1} />
+      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.4} maxZoom={1.4} proOptions={{ hideAttribution: true }} nodesDraggable elementsSelectable>
+        <Background color="#1e293b" gap={22} size={1} />
         <Controls showInteractive={false} />
       </ReactFlow>
     </MapShell>
