@@ -16,6 +16,7 @@ import {
   runAgentRollback,
   fetchAgentsPerf,
   runAgentsPerf,
+  fetchSectorsAndAssets,
 } from '../utils/api';
 import MlModelsPanel from './MlModelsPanel';
 import AgentFloor from './AgentFloor';
@@ -98,6 +99,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
   const [apmHistoryParams, setApmHistoryParams] = useState([]);
   const [alphaGuardrail, setAlphaGuardrail] = useState(null);
   const [rollbackBusy, setRollbackBusy] = useState(false);
+  const [trendAssets, setTrendAssets] = useState([]);
 
   const ps = agentsStatus?.pipeline_state;
   const agents = agentsStatus?.agents || {};
@@ -109,7 +111,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
   async function loadExtras() {
     setLoadingExtra(true);
-    const [status, summary, history, alphaShadow, riskSizing, validationData, shortData, aParams, pParams, aHist, pHist, guard] = await Promise.all([
+    const [status, summary, history, alphaShadow, riskSizing, validationData, shortData, aParams, pParams, aHist, pHist, guard, boot] = await Promise.all([
       fetchApmStatus(), fetchApmSummary(7), fetchApmHistory(8),
       fetchMaxStrategyShadow(), fetchMaxStrategyRiskShadow(), fetchMaxStrategyValidation(500), fetchMaxShortShadow(),
       fetchAgentParams('alpha_strategist'),
@@ -117,6 +119,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
       fetchAgentParamHistory('alpha_strategist', 6),
       fetchAgentParamHistory('adaptive_position_manager', 6),
       fetchAgentGuardrail('alpha_strategist'),
+      fetchSectorsAndAssets(150),
     ]);
     setApm({ status, summary, history: history?.decisions || [] });
     setMaxShadow(alphaShadow);
@@ -128,6 +131,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
     setAlphaHistory(aHist?.history || []);
     setApmHistoryParams(pHist?.history || []);
     setAlphaGuardrail(guard);
+    setTrendAssets(boot?.assets || []);
     setLoadingExtra(false);
   }
 
@@ -213,6 +217,32 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
       .sort((a, b) => b.maxPct - a.maxPct || (b.max_score || 0) - (a.max_score || 0))
       .slice(0, 8);
   }, [maxShadow]);
+
+  const nearTrend = useMemo(() => {
+    const stepsFor = (asset) => {
+      const price = Number(asset.price || 0);
+      const ema20 = Number(asset.ema20 || 0);
+      const ema50 = Number(asset.ema50 || 0);
+      const rsi = Number(asset.rsi || 0);
+      const fromHigh = Number(asset.pct_from_high);
+      const weekly = (asset.mtf || {}).weekly_trend;
+      const aligned = Boolean((asset.mtf || {}).aligned);
+      const checks = [
+        ['Weekly rialzista', weekly === 'BULL'],
+        ['Prezzo > EMA20 > EMA50', price > ema20 && ema20 > ema50 && ema50 > 0],
+        ['RSI sotto 80', rsi > 0 && rsi <= 80],
+        ['Entro 10% dal massimo', Number.isFinite(fromHigh) && fromHigh >= -10],
+        ['Weekly allineato', aligned],
+      ];
+      const missing = checks.filter(([, ok]) => !ok).map(([label]) => label);
+      return { missing, pct: Math.round(((checks.length - missing.length) / checks.length) * 100) };
+    };
+    return (trendAssets || [])
+      .map((asset) => ({ ...asset, ...stepsFor(asset) }))
+      .filter((asset) => asset.pct >= 60)
+      .sort((a, b) => b.pct - a.pct || (b.mtf?.score || 0) - (a.mtf?.score || 0))
+      .slice(0, 6);
+  }, [trendAssets]);
 
   const importantApm = (apm.history || []).filter((item) => item.decision !== 'HOLD').slice(0, 5);
   const alphaCounts = maxShadow?.action_counts || {};
@@ -420,7 +450,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
           <div style={{ ...panel, padding: 14, marginBottom: 14 }}>
             <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 4 }}>Vicini all'acquisto</div>
             <div style={{ color: COLORS.muted, fontSize: 11, marginBottom: 10 }}>
-              La % è quanto della sequenza Max è già fatto. Alpha dice il suo veto. Trend non ha una distanza per titolo in questo shadow: il canale è {alphaParams?.trend_live_enabled ? 'acceso' : 'spento'}.
+              Max: quanto della sequenza è fatto. Alpha: i suoi veti. Trend: le cinque condizioni visibili. La forza relativa contro SPY si controlla solo all'ordine. Canale Trend {alphaParams?.trend_live_enabled ? 'acceso' : 'spento'}.
             </div>
             {nearBuy.length === 0 && <div style={{ color: COLORS.muted, fontSize: 12 }}>Nessuno vicino. Nessuna sequenza oltre il 60%.</div>}
             {nearBuy.map((row) => (
@@ -436,7 +466,21 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
                   Alpha: {row.missingAlpha.length ? row.missingAlpha.join(', ') : 'nessun veto'} · {row.alphaPct}%
                 </div>
                 <div style={{ fontSize: 11, color: COLORS.dim }}>
-                  Trend: {alphaParams?.trend_live_enabled ? 'canale acceso, nessun titolo in lista' : 'canale spento'} · {row.plan_status}
+                  Stato piano: {row.plan_status}
+                </div>
+              </div>
+            ))}
+
+            <div style={{ fontSize: 12, fontWeight: 800, margin: '12px 0 6px' }}>Trend</div>
+            {nearTrend.length === 0 && <div style={{ color: COLORS.muted, fontSize: 12 }}>Nessuno vicino. Nessun titolo ha almeno 3 condizioni su 5.</div>}
+            {nearTrend.map((row) => (
+              <div key={row.ticker} style={{ ...compactCard, marginBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                  <strong>{row.ticker}</strong>
+                  <Badge color={row.pct >= 80 ? COLORS.green : COLORS.amber}>{row.pct}% Trend</Badge>
+                </div>
+                <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 4 }}>
+                  {row.missing.length ? `Manca: ${row.missing.join(', ')}` : 'Condizioni visibili ok. Manca solo la conferma RS contro SPY.'}
                 </div>
               </div>
             ))}
