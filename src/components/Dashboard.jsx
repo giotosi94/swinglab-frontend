@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { getScoreColor, getSetupBadge, getRegimeColor } from '../utils/helpers';
+import { getRegimeColor } from '../utils/helpers';
 import {
   fetchMarketContext,
   fetchMaxStrategyShadow,
-  fetchMaxStrategyValidation,
-  fetchAgentParams,
   runProfessionalReport,
   fetchMarketBrief,
   runMarketBrief,
@@ -113,8 +111,6 @@ export default function Dashboard({
   const [highLow, setHighLow] = useState(null);
   const [scheduler, setScheduler] = useState(null);
   const [maxShadow, setMaxShadow] = useState(null);
-  const [validation, setValidation] = useState(null);
-  const [learnStrip, setLearnStrip] = useState(null);
   const [briefBusy, setBriefBusy] = useState(false);
   const [briefMsg, setBriefMsg] = useState(null);
   const [marketBrief, setMarketBrief] = useState(null);
@@ -142,27 +138,14 @@ export default function Dashboard({
     let alive = true;
 
     async function load() {
-      const [context, shadow, valid, aParams, pParams, mb] = await Promise.all([
+      const [context, shadow, mb] = await Promise.all([
         fetchMarketContext(),
         fetchMaxStrategyShadow(),
-        fetchMaxStrategyValidation(200),
-        fetchAgentParams('alpha_strategist'),
-        fetchAgentParams('adaptive_position_manager'),
         fetchMarketBrief(),
       ]);
       if (!alive) return;
       if (context && context.available) setCtx(context);
       setMaxShadow(shadow);
-      setValidation(valid);
-      const ap = aParams?.params || aParams || {};
-      const pp = pParams?.params || pParams || {};
-      setLearnStrip({
-        minConf: ap.min_confluence,
-        maxRsi: ap.max_rsi_entry,
-        exitConf: pp.apm_exit_confluence_threshold,
-        alphaVer: ap.param_version,
-        apmVer: pp.param_version,
-      });
       if (mb) setMarketBrief(mb);
     }
 
@@ -275,11 +258,11 @@ export default function Dashboard({
   const positions = alpacaData?.positions || [];
   const positionsCount = Array.isArray(positions) ? positions.length : Number(ps?.positions || 0);
 
-  const topSetups = [...(assets || [])]
-    .sort((a, b) => (b.setup_score || 0) - (a.setup_score || 0))
-    .slice(0, 8);
-
-  const lastActions = ps?.actions || [];
+  const watches = (maxShadow?.candidates || []).filter((item) => item.watch_ok).slice(0, 8);
+  const risk = ps?.risk_report || {};
+  const bookCap = Number(agentsStatus?.risk_manager?.params?.max_positions || 18);
+  const maxSlots = risk.max_live || {};
+  const trendSlots = risk.trend_live || {};
   const alphaCounts = maxShadow?.action_counts || {};
   const volColor = volatility === 'EXTREME' ? C.red : volatility === 'HIGH' ? C.orange : C.green;
 
@@ -421,34 +404,6 @@ export default function Dashboard({
         </>
       )}
 
-      {learnStrip && (
-        <div
-          style={{
-            marginBottom: 14,
-            padding: '10px 14px',
-            borderRadius: 12,
-            border: `1px solid ${C.border}`,
-            background: 'rgba(139,92,246,.06)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 10,
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            cursor: onGoToAgents ? 'pointer' : 'default',
-          }}
-          onClick={onGoToAgents}
-        >
-          <div style={{ fontSize: 11, color: C.dim }}>
-            <span style={{ color: C.purple, fontWeight: 800, marginRight: 8 }}>LEARNING</span>
-            Alpha min_conf <strong style={{ color: C.text }}>{learnStrip.minConf ?? '—'}</strong>
-            {' · '}max RSI <strong style={{ color: C.text }}>{learnStrip.maxRsi ?? '—'}</strong>
-            {' · '}APM exit <strong style={{ color: C.text }}>{learnStrip.exitConf ?? '—'}</strong>
-            {' · '}v{learnStrip.alphaVer ?? '—'}/{learnStrip.apmVer ?? '—'}
-          </div>
-          <div style={{ fontSize: 10, color: C.muted }}>Apri Agenti →</div>
-        </div>
-      )}
-
       <Card style={{ marginBottom: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -552,57 +507,29 @@ export default function Dashboard({
         </Card>
 
         <Card onClick={onGoToAgents}>
-          <Header eyebrow="Automazione" title="Ultime operazioni" right="APRI AGENTI →" />
-          {lastActions.length === 0 ? (
+          <Header eyebrow="Max" title="Basi da guardare" right="APRI AGENTI →" />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            <Pill color={C.blue}>Libro {positionsCount}/{bookCap}</Pill>
+            <Pill color={C.amber}>Max {maxSlots.open ?? '—'}/{maxSlots.slots ?? '—'}</Pill>
+            <Pill color={C.purple}>Trend {trendSlots.open ?? '—'}/{trendSlots.slots ?? '—'}</Pill>
+          </div>
+          {watches.length === 0 ? (
             <div style={{ padding: 18, textAlign: 'center', color: '#475569', fontSize: 12 }}>
-              Nessuna operazione recente. Il sistema resta fermo quando non trova setup sopra soglia.
+              Nessuna base pulita. Stessa lista di Telegram: se è vuota qui, non parte nessun alert.
             </div>
           ) : (
             <div style={{ display: 'grid', gap: 6 }}>
-              {lastActions.slice(0, 8).map((a, i) => (
-                <div key={`${a.ticker}-${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 10px', background: C.panel2, border: `1px solid ${C.border2}`, borderRadius: 8 }}>
-                  <Pill color={a.action === 'BUY' ? C.green : a.action === 'SELL' ? C.red : C.amber}>{a.action}</Pill>
-                  <div style={{ fontSize: 12, fontWeight: 800 }}>{a.ticker}</div>
-                  <div style={{ color: C.muted, fontSize: 10 }}>
-                    {a.pnl_pct != null ? `${Number(a.pnl_pct) >= 0 ? '+' : ''}${Number(a.pnl_pct).toFixed(1)}%` : a.shares ? `${Number(a.shares).toFixed(2)} sh` : '—'}
-                  </div>
+              {watches.map((item) => (
+                <div key={item.ticker} onClick={(event) => { event.stopPropagation(); onLoadFullStock && onLoadFullStock(item.ticker); }} style={{ display: 'grid', gridTemplateColumns: '72px 1fr auto', gap: 8, alignItems: 'center', padding: '9px 10px', background: C.panel2, border: `1px solid ${C.border2}`, borderRadius: 8, cursor: 'pointer' }}>
+                  <div style={{ fontSize: 13, fontWeight: 800 }}>{item.ticker}</div>
+                  <div style={{ color: C.muted, fontSize: 11 }}>Base fatta. Manca la candela daily.</div>
+                  <div style={{ color: C.amber, fontWeight: 800, fontSize: 12 }}>{Math.round(item.max_score || 0)}</div>
                 </div>
               ))}
             </div>
           )}
         </Card>
       </div>
-
-      <Card style={{ marginBottom: 14 }}>
-        <Header eyebrow="Scanner" title="Setup da osservare" right={topSetups.length ? `${topSetups.length} titoli` : '—'} />
-        {topSetups.length === 0 ? (
-          <div style={{ padding: 18, textAlign: 'center', color: '#475569', fontSize: 12 }}>Nessun setup in evidenza.</div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
-            {topSetups.map((a) => {
-              const ticker = a.ticker;
-              const score = Number(a.setup_score || 0);
-              const change = Number(a.change_pct || 0);
-              const price = livePrices?.[ticker]?.price ?? a.price;
-              const inFocus = focusSectors.includes(a.sector_code || a.sector);
-              return (
-                <div key={ticker} onClick={() => onLoadFullStock && onLoadFullStock(ticker)} style={{ padding: 11, background: C.panel2, border: `1px solid ${C.border2}`, borderLeft: `3px solid ${inFocus ? C.green : 'transparent'}`, borderRadius: 10, cursor: onLoadFullStock ? 'pointer' : 'default' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontWeight: 800, fontSize: 13 }}>{ticker}</div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: getScoreColor(score) }}>{score}</div>
-                  </div>
-                  <div style={{ marginTop: 4, fontSize: 10, color: C.dim }}>
-                    {a.setup_type || 'setup'} · <span style={{ color: change >= 0 ? C.green : C.red }}>{change >= 0 ? '+' : ''}{change.toFixed(1)}%</span>
-                  </div>
-                  <div style={{ marginTop: 6, fontSize: 10, color: C.muted }}>
-                    RSI {a.rsi != null ? Number(a.rsi).toFixed(0) : '—'} · ${Number(price || 0).toLocaleString('it-IT', { maximumFractionDigits: 2 })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
 
     </div>
   );
