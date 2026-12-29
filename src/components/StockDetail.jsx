@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { getScoreColor } from '../utils/helpers';
 import { fetchNews } from '../utils/api';
 import { API_URL } from '../utils/constants';
 import TradingViewChart from './TradingViewChart';
@@ -171,7 +170,6 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
               <h2 style={{ margin: 0 }}>{stock.ticker}</h2>
               <Pill>{text(stock.sector_code)}</Pill>
               <Pill color={stock.data_status === 'FRESH' ? '#22c55e' : '#ef4444'}>{text(stock.data_status)}</Pill>
-              <Pill color="#8b5cf6">Max live OFF</Pill>
             </div>
             <div style={{ color: '#64748b', fontSize: 11, marginTop: 5 }}>
               {text(stock.name, 'Analisi multi-timeframe Weekly, Daily e 4H')}
@@ -221,39 +219,6 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
         </div>
       </div>
 
-      <Section title="Max Strategy v1.5.2" accent="#8b5cf6">
-        <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 10 }}>
-          <Pill color={planColor}>{planStatus}</Pill>
-          <Pill color="#8b5cf6">Fase titolo: {phaseLabel}</Pill>
-          <Pill color="#06b6d4">{text(plan.execution_mode)}</Pill>
-          <Pill color={max.strategy_eligible ? '#22c55e' : '#64748b'}>
-            {max.strategy_eligible ? 'Strategy eligible' : 'Non eligible'}
-          </Pill>
-          <Pill color={max.trade_ready ? '#22c55e' : '#eab308'}>
-            {max.trade_ready ? 'Trade ready' : 'In attesa'}
-          </Pill>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 8 }}>
-          <Metric label="Max score" color="#8b5cf6">{text(max.max_score)}</Metric>
-          <Metric label="Trigger">{money(plan.trigger_price)}</Metric>
-          <Metric label="Maximum entry">{money(plan.maximum_entry_price)}</Metric>
-          <Metric label="Invalidazione" color="#ef4444">{money(plan.invalidation_price)}</Metric>
-          <Metric label="Weekly">{text(weekly.structural_state ?? weekly.state)}</Metric>
-          <Metric label="Daily">{daily.confirmed ? 'CONFERMATO' : text(daily.state, 'ATTESA')}</Metric>
-          <Metric label="4H">
-            {execution.available === false ? 'FALLBACK DAILY' : text(execution.state ?? plan.execution_mode)}
-          </Metric>
-          <Metric label="Ordine teorico">{text(plan.order_action, 'WAIT')}</Metric>
-        </div>
-
-        {Array.isArray(max.rejection_reasons) && max.rejection_reasons.length > 0 && (
-          <div style={{ color: '#fca5a5', fontSize: 10, marginTop: 10 }}>
-            Gate: {text(max.rejection_reasons)}
-          </div>
-        )}
-      </Section>
-
       <Section title="Struttura Max" accent="#06b6d4">
         {(() => {
           const seq = structure?.decline_reversal || {};
@@ -290,9 +255,10 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
                 <Metric label="Massimo discesa">{seq.peak ? money(seq.peak) : 'N/D'}</Metric>
                 <Metric label="Minimo discesa">{seq.trough ? money(seq.trough) : 'N/D'}</Metric>
                 <Metric label="Drawdown">{seq.drawdown_pct != null ? `${seq.drawdown_pct}%` : 'N/D'}</Metric>
-                <Metric label="Alberello">{text(tree.side, 'N/D')}</Metric>
-                <Metric label="Compressione">{text(compression.state, 'N/D')}</Metric>
-                <Metric label="Testa e spalle">{text(pattern.pattern, 'Nessuno')}</Metric>
+                <Metric label="Max score">{text(structure?.max_score)}</Metric>
+                {tree.side && <Metric label="Alberello">{text(tree.side)}</Metric>}
+                {compression.state && <Metric label="Compressione">{text(compression.state)}</Metric>}
+                {pattern.pattern && <Metric label="Testa e spalle">{text(pattern.pattern)}</Metric>}
               </div>
               {Array.isArray(seq.missing) && seq.missing.length > 0 && (
                 <div style={{ color: '#fcd34d', fontSize: 11, marginTop: 10 }}>
@@ -313,11 +279,7 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
 
       <Section title="Sintesi tecnica" accent="#3b82f6">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8 }}>
-          <Metric label="Setup score" color={getScoreColor(stock.setup_score)}>{text(stock.setup_score)}</Metric>
           <Metric label="RSI">{stock.rsi != null ? Number(stock.rsi).toFixed(1) : 'N/D'}</Metric>
-          <Metric label="POC">{money(stock.poc_price)}</Metric>
-          <Metric label="Value Area High">{money(stock.value_area_high)}</Metric>
-          <Metric label="Value Area Low">{money(stock.value_area_low)}</Metric>
           <Metric label="Relative Volume">
             {stock.relative_volume != null ? `${Number(stock.relative_volume).toFixed(1)}x` : 'N/D'}
           </Metric>
