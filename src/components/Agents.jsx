@@ -24,7 +24,7 @@ import { C, Card } from './ui';
 const COLORS = {
   bg: C.bg, panel: C.panel, panel2: C.panel2, border: C.border,
   text: C.text, muted: C.muted, green: C.green, amber: C.amber,
-  red: C.red, blue: C.blue, purple: C.purple, orange: C.orange,
+  red: C.red, blue: C.blue, purple: C.purple, orange: C.orange, dim: C.dim,
 };
 
 const panel = { background: COLORS.panel, border: `1px solid ${COLORS.border}`, borderRadius: 16 };
@@ -183,6 +183,36 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
       .map((item) => ({ ...item, risk: riskByTicker[item.ticker] }))
       .slice(0, 100);
   }, [maxShadow, riskShadow]);
+
+  const nearBuy = useMemo(() => {
+    const steps = [
+      ['Prezzo fermo', ['PRICE_NOT_STOPPED']],
+      ['Momentum', ['NO_MOMENTUM_CHANGE', 'MOMENTUM_CHANGE_REQUIRED']],
+      ['Base volumi', ['NO_VOLUME_BASE']],
+      ['Shift POC', ['NO_POC_SHIFT']],
+      ['Candela', ['NO_BREAKOUT_CANDLE']],
+    ];
+    const alphaGate = {
+      NO_QUALIFIED_REVERSAL: 'niente reversal qualificato',
+      NO_EXECUTABLE_STRUCTURAL_TRIGGER: 'niente trigger eseguibile',
+      CYCLE_UPPER_EXTENDED: 'ciclo troppo alto',
+      NEW_WEEKLY_LOW_BLOCK: 'nuovo minimo weekly',
+      FALLING_KNIFE_BLOCK: 'coltello che cade',
+    };
+    return (maxShadow?.candidates || [])
+      .map((item) => {
+        const reasons = new Set(item.rejection_reasons || []);
+        const missingMax = steps.filter(([, keys]) => keys.some((key) => reasons.has(key))).map(([label]) => label);
+        const maxPct = Math.round(((steps.length - missingMax.length) / steps.length) * 100);
+        const missingAlpha = Object.entries(alphaGate).filter(([key]) => reasons.has(key)).map(([, label]) => label);
+        const alphaPct = Math.max(0, 100 - missingAlpha.length * 25);
+        const inTrigger = ['ARMED', 'TRIGGERED', 'WAIT_RETEST', 'CONFIRMED_4H'].includes(item.plan_status);
+        return { ...item, missingMax, maxPct, missingAlpha, alphaPct, inTrigger };
+      })
+      .filter((item) => item.maxPct >= 60 || item.inTrigger)
+      .sort((a, b) => b.maxPct - a.maxPct || (b.max_score || 0) - (a.max_score || 0))
+      .slice(0, 8);
+  }, [maxShadow]);
 
   const importantApm = (apm.history || []).filter((item) => item.decision !== 'HOLD').slice(0, 5);
   const alphaCounts = maxShadow?.action_counts || {};
@@ -387,6 +417,30 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
 
       {tab === 'overview' && (
         <>
+          <div style={{ ...panel, padding: 14, marginBottom: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 4 }}>Vicini all'acquisto</div>
+            <div style={{ color: COLORS.muted, fontSize: 11, marginBottom: 10 }}>
+              La % è quanto della sequenza Max è già fatto. Alpha dice il suo veto. Trend non ha una distanza per titolo in questo shadow: il canale è {alphaParams?.trend_live_enabled ? 'acceso' : 'spento'}.
+            </div>
+            {nearBuy.length === 0 && <div style={{ color: COLORS.muted, fontSize: 12 }}>Nessuno vicino. Nessuna sequenza oltre il 60%.</div>}
+            {nearBuy.map((row) => (
+              <div key={row.ticker} style={{ ...compactCard, marginBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                  <strong>{row.ticker}</strong>
+                  <Badge color={row.maxPct >= 80 ? COLORS.green : COLORS.amber}>{row.maxPct}% Max</Badge>
+                </div>
+                <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 4 }}>
+                  Max: {row.missingMax.length ? `manca ${row.missingMax.join(', ')}` : 'sequenza completa'}
+                </div>
+                <div style={{ fontSize: 11, color: COLORS.muted }}>
+                  Alpha: {row.missingAlpha.length ? row.missingAlpha.join(', ') : 'nessun veto'} · {row.alphaPct}%
+                </div>
+                <div style={{ fontSize: 11, color: COLORS.dim }}>
+                  Trend: {alphaParams?.trend_live_enabled ? 'canale acceso, nessun titolo in lista' : 'canale spento'} · {row.plan_status}
+                </div>
+              </div>
+            ))}
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 14 }}>
             <Kpi label="Regime" value={market.regime || market.market_regime || '—'} color={getRegimeColor(market.regime || market.market_regime)} />
             <Kpi label="Exposure" value={market.exposure_multiplier != null ? `${Math.round((market.exposure_multiplier || 0) * 100)}%` : '—'} />
