@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getScoreColor } from '../utils/helpers';
 import { fetchNews } from '../utils/api';
+import { API_URL } from '../utils/constants';
 import TradingViewChart from './TradingViewChart';
 
 const money = (input) => (input == null ? 'N/D' : `$${Number(input).toFixed(2)}`);
@@ -87,6 +88,7 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
   const [buyQty, setBuyQty] = useState(1);
   const [buyLoading, setBuyLoading] = useState(false);
   const [newsData, setNewsData] = useState(null);
+  const [structure, setStructure] = useState(null);
   const [technicalOpen, setTechnicalOpen] = useState(false);
 
   useEffect(() => {
@@ -97,6 +99,17 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
         if (data?.news) setNewsData(data);
       })
       .catch(() => {});
+
+    let alive = true;
+    fetch(`${API_URL}/api/assets/${stock.ticker}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive) setStructure(data?.max_strategy || null);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, [stock?.ticker]);
 
   const max = stock.max_strategy || {};
@@ -239,6 +252,59 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
             Gate: {text(max.rejection_reasons)}
           </div>
         )}
+      </Section>
+
+      <Section title="Struttura Max" accent="#06b6d4">
+        {(() => {
+          const seq = structure?.decline_reversal || {};
+          const steps = [
+            ['Prezzo fermo', seq.stopped],
+            ['Momentum', seq.momentum_change],
+            ['Base volumi', seq.accumulation],
+            ['Shift POC', seq.poc_shift],
+            ['Candela rottura', seq.breakout_candle],
+          ];
+          const price = Number(livePrice?.price ?? stock.price ?? 0);
+          const master = Number(seq.master_poc || 0);
+          const above = master > 0 && price >= master;
+          const chart = structure?.chart_structure || {};
+          const tree = chart.volume_tree || {};
+          const compression = chart.compression || {};
+          const pattern = chart.head_shoulders || {};
+          return (
+            <>
+              <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 10 }}>
+                {steps.map(([label, on]) => (
+                  <Pill key={label} color={on ? '#22c55e' : '#64748b'}>
+                    {on ? '✓' : '·'} {label}
+                  </Pill>
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 8 }}>
+                <Metric label="POC maestro" color="#06b6d4">{master ? money(master) : 'N/D'}</Metric>
+                <Metric label="Prezzo vs maestro" color={above ? '#22c55e' : '#eab308'}>
+                  {master ? (above ? 'Sopra' : 'Sotto') : 'N/D'}
+                </Metric>
+                <Metric label="POC prima">{seq.poc_before ? money(seq.poc_before) : 'N/D'}</Metric>
+                <Metric label="POC adesso">{seq.poc_now ? money(seq.poc_now) : 'N/D'}</Metric>
+                <Metric label="Massimo discesa">{seq.peak ? money(seq.peak) : 'N/D'}</Metric>
+                <Metric label="Minimo discesa">{seq.trough ? money(seq.trough) : 'N/D'}</Metric>
+                <Metric label="Drawdown">{seq.drawdown_pct != null ? `${seq.drawdown_pct}%` : 'N/D'}</Metric>
+                <Metric label="Alberello">{text(tree.side, 'N/D')}</Metric>
+                <Metric label="Compressione">{text(compression.state, 'N/D')}</Metric>
+                <Metric label="Testa e spalle">{text(pattern.pattern, 'Nessuno')}</Metric>
+              </div>
+              {Array.isArray(seq.missing) && seq.missing.length > 0 && (
+                <div style={{ color: '#fcd34d', fontSize: 11, marginTop: 10 }}>
+                  Manca: {seq.missing.join(', ')}
+                </div>
+              )}
+              {!structure && (
+                <div style={{ color: '#64748b', fontSize: 11, marginTop: 8 }}>Carico la struttura…</div>
+              )}
+            </>
+          );
+        })()}
       </Section>
 
       <div style={{ marginBottom: 14 }}>
