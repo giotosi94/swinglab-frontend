@@ -208,7 +208,7 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
         const inTrigger = ['ARMED', 'TRIGGERED', 'WAIT_RETEST', 'CONFIRMED_4H'].includes(item.plan_status);
         return { ...item, missingMax, maxPct, missingAlpha, alphaPct, inTrigger };
       })
-      .filter((item) => (item.maxPct >= 60 || item.inTrigger) && !(item.rejection_reasons || []).includes('CYCLE_UPPER_EXTENDED'))
+      .filter((item) => item.watch_ok)
       .sort((a, b) => b.maxPct - a.maxPct || (b.max_score || 0) - (a.max_score || 0))
       .slice(0, 8);
   }, [maxShadow]);
@@ -473,8 +473,8 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
             <Kpi label="In attesa" value={alphaCounts.WOULD_WAIT || 0} color={COLORS.amber} />
             <Kpi label="Scartati" value={alphaCounts.WOULD_REJECT || 0} color={COLORS.red} />
           </div>
-          <Section title="Vicini all’acquisto" hint="Sequenza fatta almeno al 60%. Chi è già sui massimi non compare.">
-            {nearBuy.length === 0 && <Empty>Nessuno oltre il 60%.</Empty>}
+          <Section title="Vicini all’acquisto" hint="Stessa regola di Telegram. Base fatta, sopra il POC, non sui massimi. Manca solo la candela.">
+            {nearBuy.length === 0 && <Empty>Nessuna base pulita. Meglio vuoto che un titolo sui massimi.</Empty>}
             {nearBuy.map((row) => (
               <div key={row.ticker} style={{ ...compactCard, marginBottom: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -482,11 +482,8 @@ export default function Agents({ agentsStatus, agentsLoading, selectedAgent, set
                   <Badge color={row.maxPct >= 80 ? COLORS.green : COLORS.amber}>{row.maxPct}%</Badge>
                 </div>
                 <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 4 }}>
-                  {row.missingMax.length ? `Manca: ${row.missingMax.join(', ')}` : 'Sequenza completa'}
+                  Base fatta. Manca solo la candela.
                 </div>
-                {row.missingAlpha.length > 0 && (
-                  <div style={{ fontSize: 11, color: COLORS.dim, marginTop: 2 }}>Alpha blocca: {row.missingAlpha.join(', ')}</div>
-                )}
               </div>
             ))}
           </Section>
