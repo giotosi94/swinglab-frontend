@@ -166,10 +166,12 @@ export default function Dashboard({
       if (mb) setMarketBrief(mb);
     }
 
-    load();
+    // Let market and positions paint first. The shadow and the brief are heavy.
+    const start = setTimeout(load, 1500);
     const timer = setInterval(load, 120000);
     return () => {
       alive = false;
+      clearTimeout(start);
       clearInterval(timer);
     };
   }, []);
