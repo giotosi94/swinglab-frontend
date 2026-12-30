@@ -89,6 +89,7 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
   const [newsData, setNewsData] = useState(null);
   const [structure, setStructure] = useState(null);
   const [technicalOpen, setTechnicalOpen] = useState(false);
+  const [showChart, setShowChart] = useState(false);
 
   useEffect(() => {
     if (!stock?.ticker) return;
@@ -220,6 +221,9 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
       </div>
 
       <Section title="Struttura Max" accent="#06b6d4">
+        <button onClick={() => setShowChart(true)} style={{ marginBottom: 10, background: 'transparent', color: '#e2e8f0', border: '1px solid rgba(148,163,184,.3)', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+          Grafico analisi
+        </button>
         {(() => {
           const seq = structure?.decline_reversal || {};
           const steps = [
@@ -383,6 +387,21 @@ export default function StockDetail({ stock, onBack, onBuy, livePrice, mlScore, 
             </button>
           ))}
         </Section>
+      )}
+
+      {showChart && (
+        <div onClick={() => setShowChart(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(2,6,23,.82)', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={(event) => event.stopPropagation()} style={{ width: 'min(920px, 100%)', background: '#0b1220', border: '1px solid rgba(148,163,184,.2)', borderRadius: 16, padding: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 800 }}>{stock.ticker} · analisi</div>
+                <div style={{ fontSize: 10, color: '#94a3b8' }}>Struttura e POC. Non è un acquisto.</div>
+              </div>
+              <button onClick={() => setShowChart(false)} style={{ background: 'transparent', color: '#e2e8f0', border: '1px solid rgba(148,163,184,.3)', borderRadius: 8, padding: '4px 8px', cursor: 'pointer' }}>Chiudi</button>
+            </div>
+            <img alt={`${stock.ticker} analisi`} src={`${API_URL}/api/data/analysis-chart/${stock.ticker}`} style={{ width: '100%', borderRadius: 12 }} />
+          </div>
+        </div>
       )}
     </div>
   );
