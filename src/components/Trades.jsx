@@ -233,7 +233,6 @@ export default function Trades() {
           {[
             { id: 'history', label: '📋 History' },
             { id: 'backtest', label: '🧪 Backtest' },
-            { id: 'dps', label: '💰 DPS + HMM' },
           ].map((t) => (
             <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
               padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
@@ -248,7 +247,6 @@ export default function Trades() {
       {activeTab === 'backtest' ? (
         <Analytics />
       ) : activeTab === 'dps' ? (
-        renderDPSTab()
       ) : (
         <>
           {/* Best / Worst */}
