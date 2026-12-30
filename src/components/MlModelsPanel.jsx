@@ -143,9 +143,14 @@ export default function MlModelsPanel({ embedded = false }) {
             <div style={{ marginTop: 6 }}>
               {(data.production.metadata.folds || []).map((fold, index) => (
                 <div key={index}>
-                  Finestra {index + 1}: {fold.accuracy}% su {fold.n_test} trade · precisione {fold.precision}%
+                  Finestra {index + 1}: {fold.accuracy}% su {fold.n_test} {family === 'trend' ? 'campioni' : 'trade'}{fold.precision != null ? ` · precisione ${fold.precision}%` : ''}
                 </div>
               ))}
+              {family === 'trend' && data.production.metadata.class_accuracy && (
+                <div>
+                  Su {data.production.metadata.class_accuracy.UP ?? '–'}% · fermo {data.production.metadata.class_accuracy.FLAT ?? '–'}% · giù {data.production.metadata.class_accuracy.DOWN ?? '–'}%
+                </div>
+              )}
               {data.production.metadata.precision_stability != null && (
                 <div>Stabilità precisione: ±{data.production.metadata.precision_stability}</div>
               )}
