@@ -156,6 +156,20 @@ export default function MlModelsPanel({ embedded = false }) {
               Questo numero è lo split vecchio. Allena per avere il walk-forward.
             </div>
           )}
+          {family === 'xgboost' && data.production?.metadata?.feature_importance && (
+            <div style={{ marginTop: 8, paddingTop: 6, borderTop: `1px solid ${COLORS.border}` }}>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>Cosa pesa</div>
+              {Object.entries(data.production.metadata.feature_importance)
+                .filter(([, value]) => value > 0)
+                .slice(0, 6)
+                .map(([name, value]) => (
+                  <div key={name}>{name}: {(value * 100).toFixed(1)}%</div>
+                ))}
+              <div style={{ marginTop: 4, color: data.production.metadata.feature_importance.poc_shift_significant > 0 ? COLORS.green : COLORS.orange }}>
+                Shift POC: {((data.production.metadata.feature_importance.poc_shift_significant || 0) * 100).toFixed(1)}%
+              </div>
+            </div>
+          )}
           {data.production?.previous_version && (
             <div>previous: <strong style={{ color: COLORS.text }}>{data.production.previous_version}</strong></div>
           )}
