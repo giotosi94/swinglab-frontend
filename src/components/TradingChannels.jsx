@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '../utils/constants';
+import CrashDeployToggle from './CrashDeployToggle';
 
 const MAX_AGENTS = ['alpha_strategist', 'risk_manager'];
 
