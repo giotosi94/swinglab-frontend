@@ -323,11 +323,29 @@ export default function Dashboard({
             </Pill>
             <span style={{ fontSize: 10, color: C.muted }}>
               Pipeline {minutesAgo === null ? 'mai' : minutesAgo < 60 ? `${minutesAgo} min fa` : `${Math.round(minutesAgo / 60)}h fa`}
-              {scheduler?.session?.session ? ` · sessione ${scheduler.session.session}` : ''}
               {scheduler?.positions_tick_minutes ? ` · tick ${scheduler.positions_tick_minutes}m` : ''}
             </span>
           </div>
         </div>
+        {scheduler?.session && (
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(148,163,184,0.12)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <Pill color={scheduler.session.is_open ? C.green : C.red}>
+                {scheduler.session.holiday ? `CHIUSO · ${scheduler.session.holiday}` : scheduler.session.is_open ? 'MERCATO APERTO' : 'MERCATO CHIUSO'}
+              </Pill>
+              <span style={{ fontSize: 11, color: C.dim }}>
+                {scheduler.session.session === 'regular' ? 'Regular' : scheduler.session.session === 'premarket' ? 'Pre-market' : scheduler.session.session === 'afterhours' ? 'After hours' : scheduler.session.session === 'overnight' ? 'Overnight' : scheduler.session.session === 'maintenance' ? 'Manutenzione' : 'Chiuso'}
+                {scheduler.session.early_close ? ` · chiusura anticipata ${scheduler.session.regular_close_et} ET (${scheduler.session.early_close})` : scheduler.session.is_open ? ` · chiude ${scheduler.session.regular_close_et} ET` : ''}
+                {scheduler.session.eastern_time ? ` · ${scheduler.session.eastern_time}` : ''}
+              </span>
+            </div>
+            {(scheduler.session.next_closures || []).length > 0 && (
+              <div style={{ fontSize: 10, color: C.muted, textAlign: 'right' }}>
+                Prossime chiusure: {scheduler.session.next_closures.map((item) => `${item.date.slice(5)} ${item.name}${item.kind !== 'chiuso' ? ' (13:00)' : ''}`).join(' · ')}
+              </div>
+            )}
+          </div>
+        )}
 
         <div
           style={{
