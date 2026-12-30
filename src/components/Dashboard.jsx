@@ -334,8 +334,8 @@ export default function Dashboard({
                 {scheduler.session.holiday ? `CHIUSO · ${scheduler.session.holiday}` : scheduler.session.is_open ? 'MERCATO APERTO' : 'MERCATO CHIUSO'}
               </Pill>
               {ctx?.hmm_gate?.state && (
-                <Pill color={ctx.hmm_gate.gate === 'aperto' ? C.green : C.orange}>
-                  HMM {ctx.hmm_gate.state} · gate {ctx.hmm_gate.gate}
+                <Pill color={C.dim}>
+                  HMM SPY {ctx.hmm_gate.state}
                 </Pill>
               )}
               <span style={{ fontSize: 11, color: C.dim }}>
