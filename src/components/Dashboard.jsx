@@ -118,6 +118,7 @@ export default function Dashboard({
   const [mbMsg, setMbMsg] = useState(null);
   const [briefTab, setBriefTab] = useState('desk');
   const [macroLive, setMacroLive] = useState(null);
+  const [chartSymbol, setChartSymbol] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -370,14 +371,18 @@ export default function Dashboard({
             {quotes.map((q) => {
               const change = Number(q.change_pct || 0);
               const up = change >= 0;
+              const poc = (macroLive?.poc || []).find((item) => item.name === q.symbol);
+              const clickable = ['ES', 'NQ', 'RSP'].includes(q.symbol);
               return (
                 <div
                   key={q.symbol}
+                  onClick={clickable ? () => setChartSymbol(q.symbol) : undefined}
                   style={{
                     padding: '10px 10px 8px',
                     borderRadius: 12,
                     background: 'rgba(15,23,42,.65)',
-                    border: `1px solid ${q.stale ? 'rgba(245,158,11,.35)' : C.border}`,
+                    border: `1px solid ${poc ? (poc.side === 'sopra' ? 'rgba(34,197,94,.4)' : 'rgba(239,68,68,.4)') : (q.stale ? 'rgba(245,158,11,.35)' : C.border)}`,
+                    cursor: clickable ? 'pointer' : 'default',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -392,25 +397,15 @@ export default function Dashboard({
                   <div style={{ marginTop: 4, fontSize: 9, color: C.muted, letterSpacing: 0.4 }}>
                     {['ES','NQ'].includes(q.symbol) ? `FUTURES${q.trade_time_et ? ' · ' + q.trade_time_et : ''}` : ['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
                   </div>
+                  {poc && (
+                    <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: poc.side === 'sopra' ? C.green : C.red }}>
+                      {poc.side} POC {Number(poc.poc).toLocaleString('it-IT', { maximumFractionDigits: 2 })} · {Number(poc.distance_pct) >= 0 ? '+' : ''}{Number(poc.distance_pct).toFixed(2)}%
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-          {Array.isArray(macroLive?.poc) && macroLive.poc.length > 0 && (
-            <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
-              {macroLive.poc.map((item) => (
-                <div key={item.name} style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(15,23,42,.65)', border: `1px solid ${item.side === 'sopra' ? 'rgba(34,197,94,.35)' : 'rgba(239,68,68,.35)'}` }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 800 }}>
-                    <span>{item.name}</span>
-                    <span style={{ color: item.side === 'sopra' ? C.green : C.red }}>{item.side} POC</span>
-                  </div>
-                  <div style={{ marginTop: 4, fontSize: 10, color: C.muted }}>
-                    {item.cash} · POC {Number(item.poc).toLocaleString('it-IT', { maximumFractionDigits: 2 })} · {Number(item.distance_pct) >= 0 ? '+' : ''}{Number(item.distance_pct).toFixed(2)}%
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
           <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
             {macroFetched ? `Letto alle ${macroFetched}` : 'Dati da market regime'}
             {' · ES e NQ pesano sul regime. RSP è solo cash.'}
@@ -547,6 +542,21 @@ export default function Dashboard({
         </Card>
       </div>
 
+
+      {chartSymbol && (
+        <div onClick={() => setChartSymbol(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(2,6,23,.82)', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={(event) => event.stopPropagation()} style={{ width: 'min(920px, 100%)', background: '#0b1220', border: '1px solid rgba(148,163,184,.2)', borderRadius: 16, padding: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 800 }}>{chartSymbol} · analisi</div>
+                <div style={{ fontSize: 10, color: C.muted }}>Grafico di struttura. Non è un acquisto.</div>
+              </div>
+              <button onClick={() => setChartSymbol(null)} style={{ background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 8, padding: '4px 8px', cursor: 'pointer' }}>Chiudi</button>
+            </div>
+            <img alt={`${chartSymbol} analisi`} src={`${API_URL}/api/data/macro-chart/${chartSymbol}`} style={{ width: '100%', borderRadius: 12, background: '#0b1220' }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
