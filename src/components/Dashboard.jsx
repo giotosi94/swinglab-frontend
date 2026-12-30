@@ -119,6 +119,7 @@ export default function Dashboard({
   const [briefTab, setBriefTab] = useState('desk');
   const [macroLive, setMacroLive] = useState(null);
   const [chartSymbol, setChartSymbol] = useState(null);
+  const [chartRead, setChartRead] = useState([]);
 
   useEffect(() => {
     let alive = true;
@@ -270,6 +271,19 @@ export default function Dashboard({
   const openPnl = Array.isArray(positions)
     ? positions.reduce((sum, p) => sum + Number(p.unrealized_pl || 0), 0)
     : 0;
+
+  useEffect(() => {
+    if (!chartSymbol || !['ES', 'NQ'].includes(chartSymbol)) {
+      setChartRead([]);
+      return;
+    }
+    let alive = true;
+    fetch(`${API_URL}/api/data/macro-read/${chartSymbol}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (alive) setChartRead(data?.lines || []); })
+      .catch(() => { if (alive) setChartRead([]); });
+    return () => { alive = false; };
+  }, [chartSymbol]);
 
   const quotes = macroRows(macroLive, marketData);
   const macroStamp = formatRome(macroLive?.updated_at || quotes[0]?.trade_time);
@@ -554,6 +568,13 @@ export default function Dashboard({
               <button onClick={() => setChartSymbol(null)} style={{ background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 8, padding: '4px 8px', cursor: 'pointer' }}>Chiudi</button>
             </div>
             <img alt={`${chartSymbol} analisi`} src={`${API_URL}/api/data/macro-chart/${chartSymbol}`} style={{ width: '100%', borderRadius: 12, background: '#0b1220' }} />
+            {chartRead.length > 0 && (
+              <div style={{ marginTop: 10, display: 'grid', gap: 6 }}>
+                {chartRead.map((line) => (
+                  <div key={line} style={{ fontSize: 12, color: '#e2e8f0', lineHeight: 1.4 }}>{line}</div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
