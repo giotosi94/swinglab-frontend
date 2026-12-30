@@ -307,26 +307,6 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={usePreset} onChange={(event) => setUsePreset(event.target.checked)} />
               Usa parametri live dal database
             </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={momentum} onChange={(event) => setMomentum(event.target.checked)} />
-              Momentum sperimentale
-            </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={sectorBottom} onChange={(event) => setSectorBottom(event.target.checked)} />
-              Sector Bottom sperimentale
-            </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={crashDeploy} onChange={(event) => setCrashDeploy(event.target.checked)} />
-              Crash Deploy
-            </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={dynamicSizing} onChange={(event) => setDynamicSizing(event.target.checked)} />
-              Sizing reale DPS + Kelly + regime
-            </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={apmExitProxy} onChange={(event) => setApmExitProxy(event.target.checked)} />
-              APM Exit Proxy point-in-time
-            </label>
             <label style={{ ...toggleStyle, color: "#60a5fa", fontWeight: 700 }}>
               <input type="checkbox" checked={sectorIntelligence} onChange={(event) => setSectorIntelligence(event.target.checked)} />
               Sector Intelligence point-in-time
@@ -335,37 +315,13 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={trendLeadership} onChange={(event) => setTrendLeadership(event.target.checked)} />
               Trend Leadership point-in-time
             </label>
-            <label style={{ ...toggleStyle, color: "#a78bfa", fontWeight: 700 }}>
-              <input type="checkbox" checked={parkSpy} onChange={(event) => setParkSpy(event.target.checked)} />
-              Liquidita' in SPY in regime BULL
-            </label>
             <label style={toggleStyle}>
               <input type="checkbox" checked={alphaOn} onChange={(event) => setAlphaOn(event.target.checked)} />
               Alpha acceso. Spegnilo per misurare solo Max.
             </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={leadership} onChange={(event) => setLeadership(event.target.checked)} />
-              Leadership. Solo nel rialzo stretto, su chi batte QQQ. Al posto di Alpha.
-            </label>
-            <label style={toggleStyle}>
-              <input type="checkbox" checked={bottomEntry} onChange={(event) => setBottomEntry(event.target.checked)} />
-              Max solo su settori in bottom oggi. Metà dei nomi sotto il -30%, lo stesso giorno.
-            </label>
             <label style={{ ...toggleStyle, color: "#f59e0b", fontWeight: 700, opacity: scanDone ? 1 : 0.5 }}>
               <input type="checkbox" checked={maxStrategy} disabled={!scanDone && !maxStrategy} onChange={(event) => setMaxStrategy(event.target.checked)} />
               Max Strategy point-in-time. Target del grafico di quel titolo, dal più vicino. Senza 4H storico.
-            </label>
-            <label style={{ ...toggleStyle, color: "#f59e0b", opacity: maxStrategy ? 1 : 0.4 }}>
-              <input type="checkbox" checked={maxCycleFilter} disabled={!maxStrategy} onChange={(event) => setMaxCycleFilter(event.target.checked)} />
-              Max filtro ciclo alto
-            </label>
-            <label style={{ ...toggleStyle, color: "#f59e0b", opacity: maxStrategy ? 1 : 0.4 }}>
-              <input type="checkbox" checked={maxRoundingExemption} disabled={!maxStrategy} onChange={(event) => setMaxRoundingExemption(event.target.checked)} />
-              Max eccezione basi rounding (PFE)
-            </label>
-            <label style={{ ...toggleStyle, color: "#94a3b8" }}>
-              <input type="checkbox" checked={rotation} onChange={(event) => setRotation(event.target.checked)} />
-              Rotazione settoriale, solo test informativo
             </label>
           </div>
           <div style={{ marginTop: 14, padding: 12, background: "#1c1917", border: "1px solid #78350f", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
