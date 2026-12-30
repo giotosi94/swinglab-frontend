@@ -74,7 +74,7 @@ function formatRome(value) {
   });
 }
 
-const MACRO_ORDER = ['SPY', 'QQQ', 'IWM', 'DIA', 'RSP', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'VXX'];
+const MACRO_ORDER = ['ES', 'NQ', 'SPY', 'QQQ', 'IWM', 'DIA', 'RSP', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'VXX'];
 
 function macroRows(live, stored) {
   if (live?.quotes?.length) return live.quotes;
@@ -390,7 +390,7 @@ export default function Dashboard({
                     {Number(q.price).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <div style={{ marginTop: 4, fontSize: 9, color: C.muted, letterSpacing: 0.4 }}>
-                    {['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
+                    {['ES','NQ'].includes(q.symbol) ? `FUTURES${q.trade_time_et ? ' · ' + q.trade_time_et : ''}` : ['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
                   </div>
                 </div>
               );
@@ -398,6 +398,7 @@ export default function Dashboard({
           </div>
           <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
             {macroFetched ? `Letto alle ${macroFetched}` : 'Dati da market regime'}
+            {' · ES e NQ da futures, sempre accesi'}
             {quotes.some((q) => q.stale) ? ' · un prezzo è fermo' : ''}
           </div>
         </Card>
