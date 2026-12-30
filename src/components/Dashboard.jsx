@@ -396,9 +396,24 @@ export default function Dashboard({
               );
             })}
           </div>
+          {Array.isArray(macroLive?.poc) && macroLive.poc.length > 0 && (
+            <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+              {macroLive.poc.map((item) => (
+                <div key={item.name} style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(15,23,42,.65)', border: `1px solid ${item.side === 'sopra' ? 'rgba(34,197,94,.35)' : 'rgba(239,68,68,.35)'}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 800 }}>
+                    <span>{item.name}</span>
+                    <span style={{ color: item.side === 'sopra' ? C.green : C.red }}>{item.side} POC</span>
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 10, color: C.muted }}>
+                    {item.cash} · POC {Number(item.poc).toLocaleString('it-IT', { maximumFractionDigits: 2 })} · {Number(item.distance_pct) >= 0 ? '+' : ''}{Number(item.distance_pct).toFixed(2)}%
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
             {macroFetched ? `Letto alle ${macroFetched}` : 'Dati da market regime'}
-            {' · ES e NQ da futures, sempre accesi'}
+            {' · ES e NQ pesano sul regime. RSP è solo cash.'}
             {quotes.some((q) => q.stale) ? ' · un prezzo è fermo' : ''}
           </div>
         </Card>
