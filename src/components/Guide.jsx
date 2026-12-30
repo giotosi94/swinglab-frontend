@@ -57,7 +57,7 @@ export default function Guide() {
         Il macro calcola un punteggio da SPY (distanza dalle medie, ritorni a 5/20/63 giorni), volatilità (VIXY), allineamento degli indici (QQQ, IWM, DIA), crypto, dollaro, obbligazioni, materie prime, breadth. Il punteggio diventa un regime: CRASH, BEAR, NEUTRAL, BULL. C'è isteresi: non cambia regime al primo segnale. Serve conferma.
       </Box>
       <Box title="HMM" color={C.cyan}>
-        Multi-asset: SPY, QQQ, IWM, TLT, GLD. Tre stati imparati dalla volatilità. Restituisce probabilità, non uno stato secco. Se la probabilità di alta volatilità supera il 60%, la size si riduce a 0.7x. Se la probabilità di trend supera il 70%, sale a 1.1x. Altrimenti 1.0x. Non blocca mai un ingresso. Non decide se un setup è valido. Dice solo quanto capitale rischiare in quel regime. Sostituisce Kelly, che era spesso spento per mancanza di trade.
+        Multi-asset: SPY, QQQ, IWM, TLT, GLD, HYG, UUP, USO, VXX. Tre stati imparati dalla volatilità. Restituisce probabilità, non uno stato secco. Se la probabilità di alta volatilità supera il 60%, la size si riduce a 0.7x. Se la probabilità di trend supera il 70%, sale a 1.1x. Altrimenti 1.0x. Non blocca mai un ingresso. Non decide se un setup è valido. Dice solo quanto capitale rischiare in quel regime. Sostituisce Kelly, che era spesso spento per mancanza di trade.
       </Box>
       <Box title="Esposizione" color={C.amber}>
         Ogni regime ha un moltiplicatore di esposizione. BULL 1.0, NARROW_BULL 0.70, PULLBACK 0.75, NEUTRAL 0.60, ROTATION 0.55, EARLY_RECOVERY 0.55, BEAR 0.35, CRASH 0.0. Il risk lo usa per ridurre la size, non per bloccare. Il permesso di operare è il cash e il gate. L'esposizione modula quanto.
