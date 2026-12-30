@@ -74,7 +74,7 @@ function formatRome(value) {
   });
 }
 
-const MACRO_ORDER = ['ES', 'NQ', 'GC', 'SI', 'SPY', 'QQQ', 'IWM', 'DIA', 'RSP', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'VXX'];
+const MACRO_ORDER = ['ES', 'NQ', 'RTY', 'ZN', 'CL', 'DX', 'GC', 'SI', 'SPY', 'QQQ', 'IWM', 'DIA', 'RSP', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'VXX'];
 
 function macroRows(live, stored) {
   if (live?.quotes?.length) return live.quotes;
@@ -372,7 +372,7 @@ export default function Dashboard({
               const change = Number(q.change_pct || 0);
               const up = change >= 0;
               const poc = (macroLive?.poc || []).find((item) => item.name === q.symbol);
-              const clickable = ['ES', 'NQ', 'RSP', 'GC', 'SI'].includes(q.symbol);
+              const clickable = ['ES', 'NQ', 'RTY', 'ZN', 'CL', 'DX', 'RSP', 'GC', 'SI'].includes(q.symbol);
               return (
                 <div
                   key={q.symbol}
@@ -395,7 +395,7 @@ export default function Dashboard({
                     {Number(q.price).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <div style={{ marginTop: 4, fontSize: 9, color: C.muted, letterSpacing: 0.4 }}>
-                    {['ES','NQ','GC','SI'].includes(q.symbol) ? `FUTURES${q.trade_time_et ? ' · ' + q.trade_time_et : ''}` : ['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
+                    {['ES','NQ','RTY','ZN','CL','DX','GC','SI'].includes(q.symbol) ? `FUTURES${q.trade_time_et ? ' · ' + q.trade_time_et : ''}` : ['GLD','SLV'].includes(q.symbol) ? 'METALLO' : ['SPY','QQQ','IWM','DIA','RSP'].includes(q.symbol) ? 'INDICE' : ''}
                   </div>
                   {poc && (
                     <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: poc.side === 'sopra' ? C.green : C.red }}>
