@@ -1,216 +1,191 @@
-import React, { useState } from 'react';
-import { PipelineMap, AgentsMap, MaxMap, StackMap, RiskMap } from './SystemMaps';
+import React from 'react';
 
 const C = {
-  card: '#0b1220', card2: '#0f172a', border: '#1e293b', text: '#f1f5f9',
-  muted: '#94a3b8', dim: '#64748b', cyan: '#22d3ee', blue: '#3b82f6',
-  green: '#22c55e', amber: '#f59e0b', red: '#ef4444', purple: '#a78bfa',
-  pink: '#ec4899', gold: '#eab308',
+  bg: '#070b14', card: '#0c1220', card2: '#111827', border: '#1e293b',
+  text: '#f8fafc', muted: '#94a3b8', dim: '#64748b',
+  blue: '#3b82f6', purple: '#8b5cf6', green: '#22c55e', amber: '#f59e0b',
+  red: '#ef4444', cyan: '#22d3ee', gold: '#eab308',
 };
 
-const badgeColor = {
-  LIVE: C.green, SHADOW: C.amber, GATED: C.purple, BACKTEST: '#818cf8',
-  RISK: C.red, NEW: C.cyan, OFF: C.dim, INTERNAL: '#64748b',
-};
-
-function Badge({ kind }) {
-  const color = badgeColor[kind] || C.dim;
-  return (
-    <span style={{
-      fontSize: 9, fontWeight: 800, letterSpacing: 0.4, padding: '2px 8px',
-      borderRadius: 999, color, background: `${color}20`, border: `1px solid ${color}55`,
-      whiteSpace: 'nowrap',
-    }}>{kind}</span>
-  );
-}
-
-function Pill({ children, color = C.cyan }) {
-  return (
-    <span style={{
-      display: 'inline-block', fontSize: 10.5, fontWeight: 600, color,
-      background: `${color}14`, border: `1px solid ${color}33`, borderRadius: 6,
-      padding: '3px 8px', margin: 2,
-    }}>{children}</span>
-  );
-}
-
-function Section({ title, subtitle, color = C.blue, children, defaultOpen = false }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <section style={{
-      background: C.card, border: `1px solid ${C.border}`, borderRadius: 18,
-      marginBottom: 14, overflow: 'hidden',
-      boxShadow: '0 12px 40px rgba(0,0,0,0.22)',
-    }}>
-      <button type="button" onClick={() => setOpen((v) => !v)} style={{
-        width: '100%', textAlign: 'left', background: 'transparent', border: 'none',
-        cursor: 'pointer', padding: '15px 16px', display: 'flex', alignItems: 'center',
-        gap: 12, borderBottom: open ? `1px solid ${C.border}` : 'none',
-      }}>
-        <div style={{ width: 10, height: 10, borderRadius: 99, background: color, boxShadow: `0 0 12px ${color}`, flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          <div style={{ color: C.text, fontWeight: 800, fontSize: 14.5 }}>{title}</div>
-          {subtitle && <div style={{ color: C.muted, fontSize: 11.5, marginTop: 2 }}>{subtitle}</div>}
-        </div>
-        <span style={{ color: C.dim, fontSize: 11 }}>{open ? 'chiudi' : 'apri'}</span>
-      </button>
-      {open && (
-        <div style={{ padding: '12px 16px 18px', color: C.muted, fontSize: 12.5, lineHeight: 1.75 }}>
-          {children}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function Step({ n, title, color, children }) {
+function FlowStep({ n, title, color, items }) {
   return (
     <div style={{
-      background: C.card2, border: `1px solid ${C.border}`, borderRadius: 16,
-      padding: 16, marginBottom: 10, borderLeft: `4px solid ${color}`,
+      background: C.card, border: `1px solid ${C.border}`, borderRadius: 16,
+      padding: 16, flex: 1, minWidth: 200,
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <div style={{
-          width: 32, height: 32, borderRadius: 10, background: color, color: '#0b1220',
-          fontWeight: 900, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          width: 36, height: 36, borderRadius: 10, background: color, color: '#0b1220',
+          fontWeight: 900, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>{n}</div>
-        <div style={{ color: C.text, fontWeight: 800, fontSize: 14 }}>{title}</div>
+        <div style={{ color: C.text, fontWeight: 800, fontSize: 15 }}>{title}</div>
       </div>
-      <div style={{ color: C.muted, fontSize: 12.5, lineHeight: 1.65 }}>{children}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {items.map((item, i) => (
+          <div key={i} style={{
+            background: C.card2, borderRadius: 8, padding: '8px 10px',
+            fontSize: 12, color: C.muted, borderLeft: `3px solid ${color}`,
+          }}>{item}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Arrow() {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', color: C.dim, fontSize: 20, padding: '0 4px',
+    }}>→</div>
+  );
+}
+
+function StaticFlow() {
+  const steps = [
+    { n: '01', title: 'Mandato', color: C.blue, items: ['Regime: BULL / NEUTRAL / BEAR / CRASH', 'HMM su SPY: range · trend · alta vol', 'Gate aperto solo in trend'] },
+    { n: '02', title: 'Agenti', color: C.purple, items: ['MAX: basi dopo discesa', 'TREND: titoli forti', 'ALPHA: scanner', 'SHORT: metalli e indici'] },
+    { n: '03', title: 'Portfolio', color: C.green, items: ['Candidati con prezzo, stop, target', 'Nessun tetto di numero', 'I canali si sommano'] },
+    { n: '04', title: 'Risk', color: C.amber, items: ['Unico limite: il cash', 'Riserva 10%', 'Se non ci sta, riduce o scarta'] },
+    { n: '05', title: 'Execution', color: C.cyan, items: ['Ordini in notional ad Alpaca', 'Se chiuso, parte all\'apertura', 'Telegram al fill'] },
+  ];
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'stretch', gap: 8, overflowX: 'auto',
+      padding: '8px 0', marginBottom: 20,
+    }}>
+      {steps.map((s, i) => (
+        <React.Fragment key={s.n}>
+          <FlowStep {...s} />
+          {i < steps.length - 1 && <Arrow />}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+function AgentCard({ name, color, does, not }) {
+  return (
+    <div style={{
+      background: C.card, border: `1px solid ${C.border}`, borderRadius: 14,
+      borderTop: `3px solid ${color}`, padding: 14,
+    }}>
+      <div style={{ color, fontWeight: 800, fontSize: 14, marginBottom: 8 }}>{name}</div>
+      <div style={{ fontSize: 12, color: C.muted, marginBottom: 4 }}><strong style={{ color: C.text }}>Fa:</strong> {does}</div>
+      <div style={{ fontSize: 12, color: C.dim }}><strong>Non fa:</strong> {not}</div>
+    </div>
+  );
+}
+
+function StaticAgents() {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+      <AgentCard name="MAX" color={C.amber} does="Basi dopo una discesa. Prezzo fermo, accumulo, shift POC, candela di rottura." not="Non compra sui massimi. Non entra se il gate è chiuso e il settore non spinge." />
+      <AgentCard name="TREND" color={C.purple} does="Titoli forti, sopra le medie, relative strength." not="Non entra se il gate è chiuso e il settore non è in focus." />
+      <AgentCard name="ALPHA" color={C.blue} does="Scanner generale. Confluence su RSI, EMA, volume, Wyckoff, POC." not="Non blocca. Mostra tutto." />
+      <AgentCard name="SHORT" color={C.red} does="Metalli e indici. Max short + macro dump." not="Non tocca i long. Slot separati." />
+    </div>
+  );
+}
+
+function StaticMax() {
+  const steps = [
+    { n: '1', t: 'Prezzo fermo', d: 'Niente nuovi minimi sulla gamba. La discesa si è arrestata.' },
+    { n: '2', t: 'Accumulo', d: 'Volumi che costruiscono un bottom. Shift del POC, non nella stessa area.' },
+    { n: '3', t: 'Candela di rottura', d: 'Daily che conferma. Il timeframe è quello della stock.' },
+    { n: '4', t: 'Non sui massimi', d: 'Se è già salito di brutto, non entra. Il veto è sul prezzo.' },
+  ];
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
+      {steps.map((s) => (
+        <div key={s.n} style={{
+          background: C.card2, borderRadius: 12, padding: 12, borderLeft: `3px solid ${C.amber}`,
+        }}>
+          <div style={{ color: C.amber, fontWeight: 800, fontSize: 13 }}>{s.n} · {s.t}</div>
+          <div style={{ color: C.muted, fontSize: 11.5, marginTop: 4 }}>{s.d}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StaticRisk() {
+  return (
+    <div style={{
+      background: C.card2, borderRadius: 14, padding: 16, border: `1px solid ${C.border}`,
+      fontFamily: 'ui-monospace, monospace', fontSize: 12, color: C.text, lineHeight: 1.8,
+    }}>
+      <div>remaining = buying_power − riserva 10% − già approvato</div>
+      <div>se notional > remaining → riduci al restante</div>
+      <div>se restante < minimo → scarta</div>
+      <div style={{ color: C.dim, marginTop: 8 }}>slot / settori / posizioni = 999 · non bloccano</div>
+    </div>
+  );
+}
+
+function StaticHMM() {
+  const states = [
+    { name: 'trend', color: C.green, gate: 'aperto', note: 'Max e Trend lavorano normali' },
+    { name: 'range', color: C.amber, gate: 'chiuso', note: 'Solo settori in focus o inflow' },
+    { name: 'alta vol', color: C.red, gate: 'chiuso', note: 'Solo settori in focus o inflow' },
+  ];
+  return (
+    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      {states.map((s) => (
+        <div key={s.name} style={{
+          background: C.card2, borderRadius: 12, padding: 14, flex: 1, minWidth: 180,
+          borderTop: `3px solid ${s.color}`,
+        }}>
+          <div style={{ color: s.color, fontWeight: 800 }}>{s.name}</div>
+          <div style={{ color: C.text, fontSize: 12, marginTop: 4 }}>gate {s.gate}</div>
+          <div style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>{s.note}</div>
+        </div>
+      ))}
     </div>
   );
 }
 
 export default function Guide() {
   return (
-    <div style={{ maxWidth: 920, margin: '0 auto', paddingBottom: 40 }}>
+    <div style={{ maxWidth: 960, margin: '0 auto', paddingBottom: 40, color: C.muted }}>
       <div style={{
-        position: 'relative', overflow: 'hidden',
-        background: 'linear-gradient(145deg,#0f172a 0%,#1e1b4b 45%,#0b1220 100%)',
-        border: '1px solid #6d28d9', borderRadius: 22, padding: 24, marginBottom: 16,
+        background: `linear-gradient(145deg, ${C.card} 0%, #1e1b4b 50%, ${C.bg} 100%)`,
+        border: `1px solid ${C.purple}55`, borderRadius: 20, padding: 24, marginBottom: 20,
       }}>
-        <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1.2 }}>
-          SWINGLAB · COME FUNZIONA
-        </div>
-        <h1 style={{ margin: '10px 0 10px', color: C.text, fontSize: 26, lineHeight: 1.2 }}>
-          Dal mandato al ledger
-        </h1>
-        <p style={{ margin: 0, color: C.muted, lineHeight: 1.7, fontSize: 13.5, maxWidth: 680 }}>
+        <div style={{ color: C.purple, fontWeight: 900, fontSize: 11, letterSpacing: 1.2 }}>SWINGLAB</div>
+        <h1 style={{ margin: '8px 0', color: C.text, fontSize: 28 }}>Come funziona</h1>
+        <p style={{ margin: 0, fontSize: 14, maxWidth: 640 }}>
           Cinque passi. Il regime decide se si opera. Gli agenti propongono. Il risk taglia a quello che c'è sul conto. L'executor compra.
         </p>
       </div>
 
-      <Step n="01" title="Mandato" color={C.blue}>
-        Il macro legge SPY, Nasdaq, settori, future, metalli. Produce un regime: BULL, NEUTRAL, BEAR, CRASH. Sopra c'è l'HMM a tre stati su SPY: range, trend, alta volatilità. Il gate è aperto solo in trend. In range o alta vol, Max e Trend passano solo i settori in focus o in inflow. Alpha non si ferma.
-      </Step>
+      <StaticFlow />
 
-      <Step n="02" title="Agenti" color={C.purple}>
-        <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
-          {[
-            ['MAX', C.amber, 'Basi dopo una discesa. Prezzo fermo, accumulo, shift POC, candela di rottura. Non compra sui massimi.'],
-            ['TREND', C.purple, 'Titoli forti, sopra le medie, relative strength. Stessa regola del gate.'],
-            ['ALPHA', C.blue, 'Scanner generale. Confluence su RSI, EMA, volume, Wyckoff, POC. Mostra, non blocca.'],
-            ['SHORT', C.red, 'Metalli e indici. Max short + macro dump. Slot separati.'],
-          ].map(([name, color, text]) => (
-            <div key={name} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <div style={{ color, fontWeight: 800, minWidth: 64 }}>{name}</div>
-              <div>{text}</div>
-            </div>
-          ))}
-        </div>
-      </Step>
+      <div style={{ marginTop: 24 }}>
+        <h2 style={{ color: C.text, fontSize: 18, marginBottom: 12 }}>Agenti</h2>
+        <StaticAgents />
+      </div>
 
-      <Step n="03" title="Portfolio" color={C.green}>
-        I candidati arrivano con prezzo, stop, target, settore, score. Max ordina per qualità del rebound e score. Trend per relative strength. Alpha per confluence. Nessun tetto di numero. I canali si sommano.
-      </Step>
+      <div style={{ marginTop: 24 }}>
+        <h2 style={{ color: C.text, fontSize: 18, marginBottom: 12 }}>Max — la base</h2>
+        <StaticMax />
+      </div>
 
-      <Step n="04" title="Risk" color={C.amber}>
-        L'unico limite è il cash. Il risk parte dal buying power, toglie il 10% di riserva, e scala a ogni trade. Se un trade non ci sta, lo riduce. Se è sotto il minimo, lo scarta. Slot, settori e posizioni sono a 999. Non bloccano. I loss limit e il drawdown restano.
-      </Step>
+      <div style={{ marginTop: 24 }}>
+        <h2 style={{ color: C.text, fontSize: 18, marginBottom: 12 }}>Risk</h2>
+        <StaticRisk />
+      </div>
 
-      <Step n="05" title="Execution" color={C.cyan}>
-        L'executor manda gli ordini ad Alpaca in notional. Se il mercato è chiuso, l'ordine resta in coda e parte all'apertura. Telegram riceve il fill quando è eseguito. Le posizioni aperte non vengono toccate dal gate. Solo i nuovi ingressi.
-      </Step>
-
-      <Section title="Agenti in dettaglio" color={C.purple} defaultOpen>
-        <AgentsMap />
-        <div style={{ marginTop: 14 }}>
-          <div style={{ color: C.text, fontWeight: 800, marginBottom: 8 }}>Max — la base</div>
-          <MaxMap />
-          <div style={{ display: 'grid', gap: 6, marginTop: 10 }}>
-            {[
-              ['1 · Prezzo fermo', 'Niente nuovi minimi sulla gamba. La discesa si è arrestata.'],
-              ['2 · Accumulo', 'Volumi che costruiscono un bottom. Shift del POC, non nella stessa area.'],
-              ['3 · Candela di rottura', 'Daily che conferma. Il timeframe è quello della stock.'],
-              ['4 · Non sui massimi', 'Se è già salito di brutto, non entra. Il veto è sul prezzo, non sulla profondità.'],
-            ].map(([t, d]) => (
-              <div key={t} style={{ display: 'flex', gap: 8 }}>
-                <div style={{ color: C.amber, fontWeight: 700, minWidth: 140 }}>{t}</div>
-                <div>{d}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      <Section title="Risk e cash" color={C.red} defaultOpen>
-        <RiskMap />
-        <div style={{
-          background: '#180f0f', border: `1px solid ${C.red}55`, borderRadius: 12, padding: 12,
-          fontFamily: 'ui-monospace, monospace', fontSize: 11.5, color: C.text, marginTop: 12,
-        }}>
-          remaining = buying_power − riserva − già approvato<br />
-          se notional > remaining → riduci o scarta<br />
-          slot / settori / posizioni = 999
-        </div>
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
-          DPS e Kelly restano. Moltiplicano la size, non il permesso. Il permesso è il cash.
-        </p>
-      </Section>
-
-      <Section title="HMM gate" color={C.cyan} defaultOpen>
-        <p style={{ marginTop: 0 }}>
-          Tre stati su SPY, imparati dalle barre. Range, trend, alta volatilità. Nominati dalla vol che ha trovato. Non dice se sale o scende. Dice se il mercato è nello stato in cui un setup di swing ha il diritto di esistere.
-        </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          <Pill color={C.green}>trend · gate aperto</Pill>
-          <Pill color={C.amber}>range · solo settori focus/inflow</Pill>
-          <Pill color={C.red}>alta vol · solo settori focus/inflow</Pill>
-        </div>
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
+      <div style={{ marginTop: 24 }}>
+        <h2 style={{ color: C.text, fontSize: 18, marginBottom: 12 }}>HMM gate</h2>
+        <StaticHMM />
+        <p style={{ marginTop: 10, fontSize: 12 }}>
           Alpha non viene bloccato. Continua a mostrare. Le posizioni aperte non vengono chiuse dal gate.
         </p>
-      </Section>
+      </div>
 
-      <Section title="Canali" color={C.amber}>
-        <div style={{ display: 'grid', gap: 8 }}>
-          {[
-            ['MAX', 'LIVE', C.amber, 'Basi. Live. Nessun tetto di slot.'],
-            ['TREND', 'GATED', C.purple, 'Leadership. Acceso da flag. Stesso gate HMM.'],
-            ['ALPHA', 'LIVE', C.blue, 'Scanner. Mostra tutto. Non blocca.'],
-            ['SHORT', 'LIVE', C.red, 'Metalli e indici. Slot separati, ora a 999.'],
-            ['METALS', 'LIVE', C.gold, 'GLD/SLV. Sleeve al 10% equity.'],
-          ].map(([n, b, c, d]) => (
-            <div key={n} style={{
-              background: C.card2, borderRadius: 12, padding: 12, border: `1px solid ${C.border}`,
-              borderTop: `3px solid ${c}`, display: 'flex', justifyContent: 'space-between', gap: 10,
-            }}>
-              <div>
-                <div style={{ color: c, fontWeight: 800 }}>{n}</div>
-                <div style={{ fontSize: 12, marginTop: 2 }}>{d}</div>
-              </div>
-              <Badge kind={b} />
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Stack" color={C.dim}>
-        <StackMap />
-        <p style={{ marginBottom: 0, marginTop: 10 }}>
-          FastAPI + MongoDB + Alpaca + React. LLM: Gemini → Groq → Cerebras. Non mandano ordini. Il brief è in italiano, 160–220 parole.
-        </p>
-      </Section>
+      <div style={{ marginTop: 24, fontSize: 12, color: C.dim }}>
+        FastAPI + MongoDB + Alpaca + React. LLM: Gemini → Groq → Cerebras. Non mandano ordini.
+      </div>
     </div>
   );
 }
