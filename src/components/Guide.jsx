@@ -56,8 +56,8 @@ export default function Guide() {
       <Box title="Regime" color={C.blue}>
         Il macro calcola un punteggio da SPY (distanza dalle medie, ritorni a 5/20/63 giorni), volatilità (VIXY), allineamento degli indici (QQQ, IWM, DIA), crypto, dollaro, obbligazioni, materie prime, breadth. Il punteggio diventa un regime: CRASH, BEAR, NEUTRAL, BULL. C'è isteresi: non cambia regime al primo segnale. Serve conferma.
       </Box>
-      <Box title="HMM gate" color={C.cyan}>
-        Sopra il regime c'è un Hidden Markov Model a tre stati su SPY. Impara dalle barre: ritorno, volatilità realizzata, range del giorno. Nomina gli stati dalla vol che ha trovato: range (vol bassa), trend (vol media), alta volatilità (vol alta). È informativo. Non blocca gli ingressi. Un settore può essere in trend mentre l'S&P è in range. Gli agenti operano normali. Lo stato è visibile in dashboard.
+      <Box title="HMM" color={C.cyan}>
+        Gli hedge fund non usano un HMM su solo SPY come interruttore. Lo usano su più asset (azioni, obbligazioni, oro, credito) e leggono le probabilità, non uno stato secco. Quando la probabilità di alta volatilità sale sopra una soglia, riducono l'esposizione di una frazione. Non bloccano i setup. Non decidono se un titolo è valido. Decidono quanto capitale rischiare in quel regime. Il nostro HMM su SPY è informativo. Non blocca. Un settore può essere in trend mentre l'S&P è in range. Per usarlo come fanno loro servirebbe: più asset, probabilità continue, e un moltiplicatore di size nel risk, mai un veto.
       </Box>
       <Box title="Esposizione" color={C.amber}>
         Ogni regime ha un moltiplicatore di esposizione. BULL 1.0, NARROW_BULL 0.70, PULLBACK 0.75, NEUTRAL 0.60, ROTATION 0.55, EARLY_RECOVERY 0.55, BEAR 0.35, CRASH 0.0. Il risk lo usa per ridurre la size, non per bloccare. Il permesso di operare è il cash e il gate. L'esposizione modula quanto.
@@ -124,7 +124,7 @@ export default function Guide() {
 
       <h2 style={{ color: C.text, fontSize: 20, margin: '28px 0 12px' }}>10 · Cosa non fa</h2>
       <Box title="Limiti" color={C.dim}>
-        Non opera fuori dal cash disponibile. Non compra titoli sui massimi con Max. Non ha più tetti di slot o settori. L'HMM è informativo, non blocca. Non usa il trend a 5 giorni del modello ML per decidere gli ingressi: quel modello è spento. Il canale Trend è un'altra cosa: è il trend-following sui titoli forti.
+        Non opera fuori dal cash disponibile. Non compra titoli sui massimi con Max. Non ha più tetti di slot o settori. L'HMM è informativo: non blocca e non riduce la size. Non usa il trend a 5 giorni del modello ML per decidere gli ingressi: quel modello è spento. Il canale Trend è un'altra cosa: è il trend-following sui titoli forti.
       </Box>
 
       <div style={{ marginTop: 32, fontSize: 12, color: C.dim, borderTop: `1px solid ${C.border}`, paddingTop: 16 }}>
