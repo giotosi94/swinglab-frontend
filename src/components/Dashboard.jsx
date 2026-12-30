@@ -567,7 +567,8 @@ export default function Dashboard({
               </div>
               <button onClick={() => setChartSymbol(null)} style={{ background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 8, padding: '4px 8px', cursor: 'pointer' }}>Chiudi</button>
             </div>
-            <img alt={`${chartSymbol} analisi`} src={`${API_URL}/api/data/macro-chart/${chartSymbol}`} style={{ width: '100%', borderRadius: 12, background: '#0b1220' }} />
+            <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', marginBottom: 6 }}>TIMEFRAME ALTO · DAILY</div>
+            <img alt={`${chartSymbol} daily`} src={`${API_URL}/api/data/macro-chart/${chartSymbol}`} style={{ width: '100%', borderRadius: 12, background: '#0b1220' }} />
             {chartRead.length > 0 && (
               <div style={{ marginTop: 10, display: 'grid', gap: 6 }}>
                 {chartRead.map((line) => (
@@ -575,6 +576,8 @@ export default function Dashboard({
                 ))}
               </div>
             )}
+            <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', margin: '14px 0 6px' }}>DETTAGLIO · 4H</div>
+            <img alt={`${chartSymbol} 4h`} src={`${API_URL}/api/data/macro-chart-detail/${chartSymbol}`} style={{ width: '100%', borderRadius: 12, background: '#0b1220' }} />
           </div>
         </div>
       )}
