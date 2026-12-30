@@ -57,7 +57,7 @@ export default function Guide() {
         Il macro calcola un punteggio da SPY (distanza dalle medie, ritorni a 5/20/63 giorni), volatilità (VIXY), allineamento degli indici (QQQ, IWM, DIA), crypto, dollaro, obbligazioni, materie prime, breadth. Il punteggio diventa un regime: CRASH, BEAR, NEUTRAL, BULL. C'è isteresi: non cambia regime al primo segnale. Serve conferma.
       </Box>
       <Box title="HMM" color={C.cyan}>
-        Gli hedge fund non usano un HMM su solo SPY come interruttore. Lo usano su più asset (azioni, obbligazioni, oro, credito) e leggono le probabilità, non uno stato secco. Quando la probabilità di alta volatilità sale sopra una soglia, riducono l'esposizione di una frazione. Non bloccano i setup. Non decidono se un titolo è valido. Decidono quanto capitale rischiare in quel regime. Il nostro HMM su SPY è informativo. Non blocca. Un settore può essere in trend mentre l'S&P è in range. Per usarlo come fanno loro servirebbe: più asset, probabilità continue, e un moltiplicatore di size nel risk, mai un veto.
+        Multi-asset: SPY, QQQ, IWM, TLT, GLD. Tre stati imparati dalla volatilità. Restituisce probabilità, non uno stato secco. Se la probabilità di alta volatilità supera il 60%, la size si riduce a 0.7x. Se la probabilità di trend supera il 70%, sale a 1.1x. Altrimenti 1.0x. Non blocca mai un ingresso. Non decide se un setup è valido. Dice solo quanto capitale rischiare in quel regime. Sostituisce Kelly, che era spesso spento per mancanza di trade.
       </Box>
       <Box title="Esposizione" color={C.amber}>
         Ogni regime ha un moltiplicatore di esposizione. BULL 1.0, NARROW_BULL 0.70, PULLBACK 0.75, NEUTRAL 0.60, ROTATION 0.55, EARLY_RECOVERY 0.55, BEAR 0.35, CRASH 0.0. Il risk lo usa per ridurre la size, non per bloccare. Il permesso di operare è il cash e il gate. L'esposizione modula quanto.
@@ -105,8 +105,8 @@ export default function Guide() {
       <Box title="Cosa non blocca più" color={C.dim}>
         max_positions, max_per_sector, max_live_slots, trend_live_slots, short_slots, leadership_live_slots sono tutti a 999. Non bloccano. I controlli di rischio restano: stop loss, cash reserve, daily e weekly loss limit, drawdown. Solo i conteggi non fermano più.
       </Box>
-      <Box title="DPS e Kelly" color={C.amber}>
-        DPS è un moltiplicatore da risk/reward, ML score, confluence. Va da circa 0.5x a 1.6x. Kelly frazionato viene dallo storico dei sell con pnl. Ridotto in alta volatilità. Moltiplicano la size. Non danno il permesso. Il permesso è il cash.
+      <Box title="DPS e HMM" color={C.amber}>
+        DPS è un moltiplicatore per singolo trade: risk/reward, ML score, confluence. Va da 0.5x a 1.6x. L'HMM è il moltiplicatore di regime: probabilità su più asset, riduce o alza la size senza bloccare. I due si moltiplicano. Il permesso di operare resta il cash.
       </Box>
 
       <h2 style={{ color: C.text, fontSize: 20, margin: '28px 0 12px' }}>8 · Execution</h2>
