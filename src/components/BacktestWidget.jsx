@@ -12,23 +12,14 @@ export default function BacktestWidget() {
   const [sizePct, setSizePct] = useState(18);
   const [maxPos, setMaxPos] = useState(12);
   const [minConf, setMinConf] = useState(48);
-  const [momentum, setMomentum] = useState(false);
-  const [sectorBottom, setSectorBottom] = useState(false);
   const [crashDeploy, setCrashDeploy] = useState(false);
-  const [rotation, setRotation] = useState(false);
-  const [sectorIntelligence, setSectorIntelligence] = useState(false);
-  const [dynamicSizing, setDynamicSizing] = useState(false);
-  const [apmExitProxy, setApmExitProxy] = useState(false);
   const [trendLeadership, setTrendLeadership] = useState(false);
-  const [parkSpy, setParkSpy] = useState(false);
   const [coreSpy, setCoreSpy] = useState(0);
   const [coreQqq, setCoreQqq] = useState(0);
   const [trendSlots, setTrendSlots] = useState(4);
   const [trendPerSector, setTrendPerSector] = useState(3);
   const [maxStrategy, setMaxStrategy] = useState(false);
   const [alphaOn, setAlphaOn] = useState(true);
-  const [leadership, setLeadership] = useState(false);
-  const [bottomEntry, setBottomEntry] = useState(false);
   const [maxSlots, setMaxSlots] = useState(3);
   const [maxStopCap, setMaxStopCap] = useState(15);
   const [maxCycleFilter, setMaxCycleFilter] = useState(false);
@@ -119,23 +110,14 @@ export default function BacktestWidget() {
         use_apm: "true",
         use_preset: String(usePreset),
         use_mtf: "true",
-        use_momentum: String(momentum),
-        use_sector_bottom: String(sectorBottom),
         use_crash_deploy: String(crashDeploy),
-        use_rotation: String(rotation),
-        use_sector_intelligence: String(sectorIntelligence),
-        use_dynamic_sizing: String(dynamicSizing),
-        use_apm_exit_proxy: String(apmExitProxy),
         use_trend_leadership: String(trendLeadership),
-        park_cash_in_spy: String(parkSpy),
         core_spy_pct: String(coreSpy),
         core_qqq_pct: String(coreQqq),
         trend_slots: String(trendSlots),
         trend_max_per_sector: String(trendPerSector),
         use_max_strategy: String(maxStrategy),
         use_alpha: String(alphaOn),
-        use_leadership: String(leadership),
-        use_bottom_entry: String(bottomEntry),
         max_slots: String(maxSlots),
         max_stop_cap_pct: String(maxStopCap),
         max_cycle_filter: String(maxCycleFilter),
@@ -184,7 +166,6 @@ export default function BacktestWidget() {
   const positionMetrics = result?.position_metrics || {};
   const apmStats = result?.apm_stats || {};
   const sizingStats = result?.sizing_stats || {};
-  const sectorIntelligenceStats = result?.sector_intelligence_stats || {};
   const dataCoverage = result?.data_coverage || {};
   const channelMetrics = result?.channel_metrics || {};
   const alphaChannel = channelMetrics.ALPHA || {};
@@ -307,10 +288,6 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={usePreset} onChange={(event) => setUsePreset(event.target.checked)} />
               Usa parametri live dal database
             </label>
-            <label style={{ ...toggleStyle, color: "#60a5fa", fontWeight: 700 }}>
-              <input type="checkbox" checked={sectorIntelligence} onChange={(event) => setSectorIntelligence(event.target.checked)} />
-              Sector Intelligence point-in-time
-            </label>
             <label style={{ ...toggleStyle, color: "#a78bfa", fontWeight: 700 }}>
               <input type="checkbox" checked={trendLeadership} onChange={(event) => setTrendLeadership(event.target.checked)} />
               Trend Leadership point-in-time
@@ -424,12 +401,6 @@ export default function BacktestWidget() {
               ["Kelly medio", `${Number(sizingStats.avg_kelly_multiplier || 1).toFixed(2)}x`],
               ["Regime medio", `${Number(sizingStats.avg_regime_multiplier || 1).toFixed(2)}x`],
               ["APM Exit Proxy", apmStats.apm_exit_proxy_events || 0],
-              ["SI promossi", sectorIntelligenceStats.signals_promoted || 0],
-              ["SI esclusi", sectorIntelligenceStats.signals_penalized_out || 0],
-              ["SI posizioni promosse", sectorIntelligenceStats.promoted_positions || 0],
-              ["SI Win Rate", `${Number(sectorIntelligenceStats.promoted_win_rate || 0).toFixed(1)}%`],
-              ["SI Profit Factor", Number(sectorIntelligenceStats.promoted_profit_factor || 0).toFixed(2)],
-              ["SI P&L promosso", `$${Number(sectorIntelligenceStats.promoted_pnl_dollar || 0).toLocaleString()}`],
               ["ALPHA posizioni", alphaChannel.total_positions || 0],
               ["ALPHA Profit Factor", Number(alphaChannel.profit_factor || 0).toFixed(2)],
               ["ALPHA P&L", `$${Number(alphaChannel.pnl_dollar || 0).toLocaleString()}`],
@@ -481,7 +452,7 @@ export default function BacktestWidget() {
             Periodo richiesto {dataCoverage.requested_days || days}, eseguito {dataCoverage.executed_days || 0}; copertura {dataCoverage.tickers_complete || 0}/{dataCoverage.tickers_total || 0} ticker; barre min/mediana/max {dataCoverage.bars_min || 0}/{dataCoverage.bars_median || 0}/{dataCoverage.bars_max || 0}.
           </div>
           <div style={{ marginTop: 12, padding: 12, background: "#0f172a", border: "1px solid #1e293b", borderRadius: 8, fontSize: 11, color: "#94a3b8" }}>
-            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, APM {config.use_apm ? "ON" : "OFF"}, T1/T2/T3 {config.t1_size_pct}/{config.t2_size_pct}/{config.t3_size_pct}, floor {config.floor_t1_pct}/{config.floor_t2_pct}/{config.floor_t3_pct}, Sector Intelligence {config.use_sector_intelligence ? "ON" : "OFF"}, rotation {config.use_rotation ? "ON" : "OFF"}, crash {config.use_crash_deploy ? "ON" : "OFF"}, DPS+Kelly {config.use_dynamic_sizing ? "ON" : "OFF"}, APM Exit Proxy {config.use_apm_exit_proxy ? "ON" : "OFF"}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, parcheggio SPY {config.park_cash_in_spy ? "ON" : "OFF"}, core SPY {config.core_spy_pct || 0}%, QQQ {config.core_qqq_pct || 0}%, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Leadership {config.use_leadership ? "ON" : "OFF"}, bottom {config.use_bottom_entry ? "ON" : "OFF"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot, stop max ${config.max_stop_cap_pct}%, ciclo ${config.max_cycle_filter ? `ON >${config.max_upper_position_pct}%` : "OFF"}, rounding ${config.max_allow_rounding_exemption ? "ON" : "OFF"}, volume ${config.max_min_headroom_atr || 0} ATR)` : "OFF"}{config.use_trend_leadership ? `, trend max/settore ${config.trend_max_per_sector}` : ""}.
+            Configurazione eseguita: conf {config.min_confluence}, size {config.position_size_pct}%, max {config.max_positions}, Trend {config.use_trend_leadership ? `ON (${config.trend_slots} slot)` : "OFF"}, Alpha {config.use_alpha === false ? "OFF" : "ON"}, Max {config.use_max_strategy ? `ON (${config.max_slots} slot)` : "OFF"}, Crash Deploy {config.use_crash_deploy ? "ON" : "OFF"}.
           </div>
 
           {(result.validation_notes || []).map((note) => (
