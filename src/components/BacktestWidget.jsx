@@ -323,6 +323,10 @@ export default function BacktestWidget() {
               <input type="checkbox" checked={maxStrategy} disabled={!scanDone && !maxStrategy} onChange={(event) => setMaxStrategy(event.target.checked)} />
               Max Strategy point-in-time. Target del grafico di quel titolo, dal più vicino. Senza 4H storico.
             </label>
+            <label style={toggleStyle}>
+              <input type="checkbox" checked={crashDeploy} onChange={(event) => setCrashDeploy(event.target.checked)} />
+              Crash Deploy. Compra SPY sui livelli di volume in crash.
+            </label>
           </div>
           <div style={{ marginTop: 14, padding: 12, background: "#1c1917", border: "1px solid #78350f", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <div style={{ fontSize: 11, color: "#fcd34d" }}>
