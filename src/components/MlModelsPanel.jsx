@@ -130,7 +130,28 @@ export default function MlModelsPanel({ embedded = false }) {
         <div style={{ fontSize: 11, color: COLORS.muted, lineHeight: 1.7, marginBottom: 8 }}>
           <div>Versione in uso: <strong style={{ color: COLORS.text }}>{prodLabel}</strong></div>
           {data.production?.metadata?.accuracy != null && (
-            <div>Precisione sui dati di prova: <strong style={{ color: COLORS.green }}>{data.production.metadata.accuracy}%</strong></div>
+            <div>
+              {data.production.metadata.validation === 'walk_forward' ? 'Walk-forward' : 'Split casuale'}:{' '}
+              <strong style={{ color: COLORS.green }}>{data.production.metadata.accuracy}%</strong>
+              {data.production.metadata.precision != null && ` · precisione ${data.production.metadata.precision}%`}
+            </div>
+          )}
+          {data.production?.metadata?.validation === 'walk_forward' && (
+            <div style={{ marginTop: 6 }}>
+              {(data.production.metadata.folds || []).map((fold, index) => (
+                <div key={index}>
+                  Finestra {index + 1}: {fold.accuracy}% su {fold.n_test} trade · precisione {fold.precision}%
+                </div>
+              ))}
+              {data.production.metadata.precision_stability != null && (
+                <div>Stabilità precisione: ±{data.production.metadata.precision_stability}</div>
+              )}
+            </div>
+          )}
+          {family === 'xgboost' && data.production?.metadata?.validation !== 'walk_forward' && (
+            <div style={{ color: COLORS.orange, marginTop: 4 }}>
+              Questo numero è lo split vecchio. Allena per avere il walk-forward.
+            </div>
           )}
           {data.production?.previous_version && (
             <div>previous: <strong style={{ color: COLORS.text }}>{data.production.previous_version}</strong></div>
@@ -202,7 +223,7 @@ export default function MlModelsPanel({ embedded = false }) {
             fontSize: 12,
           }}
         >
-          {mlBusy ? 'Operazione…' : 'Retrain ora'}
+          {mlBusy ? 'Alleno…' : 'Allena e valida'}
         </button>
       </div>
 
