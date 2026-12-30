@@ -229,6 +229,7 @@ export default function TradingChannels() {
           )}
         </Row>
 
+        <CrashDeployToggle />
       </div>
     </div>
   );
