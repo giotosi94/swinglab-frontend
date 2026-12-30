@@ -57,7 +57,7 @@ export default function Guide() {
         Il macro calcola un punteggio da SPY (distanza dalle medie, ritorni a 5/20/63 giorni), volatilità (VIXY), allineamento degli indici (QQQ, IWM, DIA), crypto, dollaro, obbligazioni, materie prime, breadth. Il punteggio diventa un regime: CRASH, BEAR, NEUTRAL, BULL. C'è isteresi: non cambia regime al primo segnale. Serve conferma.
       </Box>
       <Box title="HMM gate" color={C.cyan}>
-        Sopra il regime c'è un Hidden Markov Model a tre stati su SPY. Impara dalle barre: ritorno, volatilità realizzata, range del giorno. Nomina gli stati dalla vol che ha trovato: range (vol bassa), trend (vol media), alta volatilità (vol alta). Non dice se sale o scende. Dice se il mercato è nello stato in cui un setup di swing ha il diritto di esistere. Il gate è aperto solo in trend. In range o alta vol, Max e Trend passano solo i titoli dei settori in focus o in inflow. Se non c'è nessun settore in focus, non blocca. Alpha non viene mai bloccato: continua a mostrare. Le posizioni aperte non vengono chiuse dal gate.
+        Sopra il regime c'è un Hidden Markov Model a tre stati su SPY. Impara dalle barre: ritorno, volatilità realizzata, range del giorno. Nomina gli stati dalla vol che ha trovato: range (vol bassa), trend (vol media), alta volatilità (vol alta). È informativo. Non blocca gli ingressi. Un settore può essere in trend mentre l'S&P è in range. Gli agenti operano normali. Lo stato è visibile in dashboard.
       </Box>
       <Box title="Esposizione" color={C.amber}>
         Ogni regime ha un moltiplicatore di esposizione. BULL 1.0, NARROW_BULL 0.70, PULLBACK 0.75, NEUTRAL 0.60, ROTATION 0.55, EARLY_RECOVERY 0.55, BEAR 0.35, CRASH 0.0. Il risk lo usa per ridurre la size, non per bloccare. Il permesso di operare è il cash e il gate. L'esposizione modula quanto.
@@ -85,7 +85,7 @@ export default function Guide() {
 
       <h2 style={{ color: C.text, fontSize: 20, margin: '28px 0 12px' }}>4 · Trend</h2>
       <Box title="Cosa cerca" color={C.purple}>
-        Titoli forti. Weekly trend BULL, prezzo sopra EMA20 sopra EMA50, RSI non estremo, relative strength positiva contro SPY a 126 giorni, non troppo lontano dal massimo a 20 giorni. Stessa regola del gate HMM: se è chiuso, passa solo se il settore è in focus o in inflow.
+        Titoli forti. Weekly trend BULL, prezzo sopra EMA20 sopra EMA50, RSI non estremo, relative strength positiva contro SPY a 126 giorni, non troppo lontano dal massimo a 20 giorni. Opera normale. L'HMM non lo filtra.
       </Box>
 
       <h2 style={{ color: C.text, fontSize: 20, margin: '28px 0 12px' }}>5 · Alpha</h2>
@@ -124,7 +124,7 @@ export default function Guide() {
 
       <h2 style={{ color: C.text, fontSize: 20, margin: '28px 0 12px' }}>10 · Cosa non fa</h2>
       <Box title="Limiti" color={C.dim}>
-        Non opera fuori dal cash disponibile. Non compra titoli sui massimi con Max. Non blocca Alpha. Non chiude posizioni aperte per il gate HMM. Non ha più tetti di slot o settori. Non usa il trend a 5 giorni del modello ML per decidere gli ingressi: quel modello è spento. Il canale Trend è un'altra cosa: è il trend-following sui titoli forti.
+        Non opera fuori dal cash disponibile. Non compra titoli sui massimi con Max. Non ha più tetti di slot o settori. L'HMM è informativo, non blocca. Non usa il trend a 5 giorni del modello ML per decidere gli ingressi: quel modello è spento. Il canale Trend è un'altra cosa: è il trend-following sui titoli forti.
       </Box>
 
       <div style={{ marginTop: 32, fontSize: 12, color: C.dim, borderTop: `1px solid ${C.border}`, paddingTop: 16 }}>
