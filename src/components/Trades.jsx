@@ -103,64 +103,6 @@ export default function Trades() {
 
     return (
       <>
-        {/* KELLY STATUS CARD */}
-        <div style={{
-          background: 'linear-gradient(135deg, #f97316 0%, #0f172a 100%)',
-          borderRadius: 12,
-          padding: 20,
-          marginBottom: 20,
-          border: `2px solid ${kelly_status?.active ? '#22c55e' : '#eab308'}`,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 32 }}>💰</span>
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ fontSize: 20, fontWeight: 800 }}>Kelly Criterion Status</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
-                Sizing intelligente basato su win rate + payoff
-              </div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{
-                padding: '6px 14px',
-                borderRadius: 6,
-                background: kelly_status?.active ? '#22c55e33' : '#eab30833',
-                color: kelly_status?.active ? '#22c55e' : '#eab308',
-                fontWeight: 700,
-                fontSize: 13,
-              }}>
-                {kelly_status?.active ? '✅ ATTIVO' : `⏳ Attende ${kelly_status.trades_needed} trade`}
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginTop: 16 }}>
-            {[
-              { l: 'Trade chiusi', v: kelly_status.n_trades, sub: `min ${params.kelly_min_trades}` },
-              { l: 'Win rate', v: `${kelly_status.win_rate}%`, c: kelly_status.win_rate >= 50 ? '#22c55e' : '#ef4444' },
-              { l: 'Avg win', v: `+${kelly_status.avg_win}%`, c: '#22c55e' },
-              { l: 'Avg loss', v: `-${kelly_status.avg_loss}%`, c: '#ef4444' },
-              { l: 'Kelly raw', v: `${kelly_status.kelly_pct}%`, c: kelly_status.kelly_pct > 0 ? '#22c55e' : '#ef4444' },
-              { l: `Fractional ${params.kelly_fractional_factor}x`, v: `${kelly_status.fractional_kelly}%`, c: '#f97316' },
-              { l: 'Multiplier', v: `${(kelly_status.current_multiplier || 1).toFixed(2)}x`, c: '#3b82f6' },
-            ].map((m) => (
-              <div key={m.l} style={{ background: '#0f172a', borderRadius: 8, padding: 10, textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>{m.l}</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: m.c || 'white', marginTop: 4 }}>{m.v}</div>
-                {m.sub && <div style={{ fontSize: 9, color: '#64748b', marginTop: 2 }}>{m.sub}</div>}
-              </div>
-            ))}
-          </div>
-          {dpsData.true_kelly && (
-            <div style={{ marginTop: 14, fontSize: 12, color: '#e2e8f0', lineHeight: 1.6, background: '#0f172a', borderRadius: 8, padding: 12 }}>
-              Kelly vero: punta il {dpsData.true_kelly.raw_pct}% del capitale
-              {dpsData.true_kelly.raw_usd ? ` (~$${dpsData.true_kelly.raw_usd})` : ''}.
-              Quello usato è un quarto, {dpsData.true_kelly.fractional_pct}%
-              {dpsData.true_kelly.fractional_usd ? ` (~$${dpsData.true_kelly.fractional_usd})` : ''}.
-              Il sistema non lo usa come puntata: lo trasforma in un moltiplicatore da {dpsData.true_kelly.multiplier}x sulla size base.
-            </div>
-          )}
-        </div>
-
         {/* CURRENT SIZING */}
         <div style={{
           background: '#0f172a',
@@ -173,11 +115,11 @@ export default function Trades() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
             {[
               { l: 'Position size (post-regime)', v: `${current_risk_report.position_size_pct}%`, c: 'white' },
-              { l: 'Kelly multiplier', v: `${(current_risk_report.kelly_multiplier || 1).toFixed(2)}x`, c: '#f97316' },
+              { l: 'HMM multiplier', v: `${(current_risk_report.hmm_multiplier || 1).toFixed(2)}x`, c: '#22d3ee' },
               { l: 'Regime multiplier', v: `${(current_risk_report.final_multiplier || 1).toFixed(2)}x`, c: '#3b82f6' },
               { l: 'Risk per trade', v: `$${(current_risk_report.risk_per_trade_usd || 0).toFixed(0)}`, c: '#eab308' },
               { l: 'Avg DPS 30d', v: `${stats.avg_dps_multiplier}x`, c: '#22c55e' },
-              { l: 'Avg Kelly 30d', v: `${stats.avg_kelly_multiplier}x`, c: '#8b5cf6' },
+              { l: 'Regime', v: current_risk_report.hmm?.reason || '—', c: '#94a3b8' },
             ].map((m) => (
               <div key={m.l} style={{ background: '#1e293b', borderRadius: 8, padding: 10, textAlign: 'center' }}>
                 <div style={{ fontSize: 10, color: '#94a3b8' }}>{m.l}</div>
@@ -291,7 +233,7 @@ export default function Trades() {
           {[
             { id: 'history', label: '📋 History' },
             { id: 'backtest', label: '🧪 Backtest' },
-            { id: 'dps', label: '💰 DPS + Kelly' },
+            { id: 'dps', label: '💰 DPS + HMM' },
           ].map((t) => (
             <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
               padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
