@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '../utils/constants';
-import CrashDeployToggle from './CrashDeployToggle';
 
 const MAX_AGENTS = ['alpha_strategist', 'risk_manager'];
 
@@ -202,8 +201,6 @@ export default function TradingChannels() {
         {shortState ? ` · ${shortState.slots} slot` : ''}
       </Row>
 
-      <CrashDeployToggle />
-
         <Row
           title="📈 Trend Leadership"
           color={trendColor}
@@ -230,9 +227,7 @@ export default function TradingChannels() {
             </div>
           )}
         </Row>
-        <Row title="🧱 Core SPY 60%" color="#334155" badge="IN ARRIVO" badgeColor="#64748b">
-          Quota fissa in SPY per seguire il mercato. Validata solo nel backtest.
-        </Row>
+
       </div>
     </div>
   );
