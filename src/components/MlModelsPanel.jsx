@@ -6,7 +6,8 @@ import {
   promoteTrendVersion,
   rollbackMl,
   rollbackTrend,
-  runMlWeeklyRetrain,
+  trainMlNow,
+  trainTrendNow,
 } from '../utils/api';
 
 const COLORS = {
@@ -88,13 +89,15 @@ export default function MlModelsPanel({ embedded = false }) {
     setMlBusy(true);
     setMlMsg(null);
     try {
-      const res = await runMlWeeklyRetrain(true);
-      if (!res || String(res.status || '').startsWith('failed')) {
-        setMlMsg({ type: 'error', text: res?.status || 'Retrain fallito' });
+      const res = await trainMlNow();
+      if (!res || res.error || res.status === 'error') {
+        setMlMsg({ type: 'error', text: res?.error || 'Train fallito o scaduto. Riprova.' });
       } else {
+        await trainTrendNow().catch(() => null);
+        const folds = (res.folds || []).length;
         setMlMsg({
           type: 'ok',
-          text: `Retrain OK · XGB ${res.train_xgboost?.version || '?'} · Trend ${res.train_trend?.version || '?'}`,
+          text: `Validato · ${res.version || '?'} · walk-forward ${res.accuracy}% su ${folds} finestre`,
         });
         await load();
       }

@@ -122,3 +122,5 @@ export const rollbackMl = () => post('/api/ml/rollback');
 export const rollbackTrend = () => post('/api/ml/trend/rollback');
 export const runMlWeeklyRetrain = (alsoTrainTrend = true) =>
   post(`/api/ml/weekly-retrain?also_train_trend=${alsoTrainTrend}`);
+export const trainMlNow = () => post('/api/ml/train', null, 90000);
+export const trainTrendNow = () => post('/api/ml/trend/train', null, 90000);
