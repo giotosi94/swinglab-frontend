@@ -246,7 +246,6 @@ export default function Trades() {
 
       {activeTab === 'backtest' ? (
         <Analytics />
-      ) : activeTab === 'dps' ? (
       ) : (
         <>
           {/* Best / Worst */}
