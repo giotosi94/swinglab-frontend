@@ -333,6 +333,11 @@ export default function Dashboard({
               <Pill color={scheduler.session.is_open ? C.green : C.red}>
                 {scheduler.session.holiday ? `CHIUSO · ${scheduler.session.holiday}` : scheduler.session.is_open ? 'MERCATO APERTO' : 'MERCATO CHIUSO'}
               </Pill>
+              {ctx?.hmm_gate?.state && (
+                <Pill color={ctx.hmm_gate.gate === 'aperto' ? C.green : C.orange}>
+                  HMM {ctx.hmm_gate.state} · gate {ctx.hmm_gate.gate}
+                </Pill>
+              )}
               <span style={{ fontSize: 11, color: C.dim }}>
                 {scheduler.session.session === 'regular' ? 'Regular' : scheduler.session.session === 'premarket' ? 'Pre-market' : scheduler.session.session === 'afterhours' ? 'After hours' : scheduler.session.session === 'overnight' ? 'Overnight' : scheduler.session.session === 'maintenance' ? 'Manutenzione' : 'Chiuso'}
                 {scheduler.session.early_close ? ` · chiusura anticipata ${scheduler.session.regular_close_et} ET (${scheduler.session.early_close})` : scheduler.session.is_open ? ` · chiude ${scheduler.session.regular_close_et} ET` : ''}
