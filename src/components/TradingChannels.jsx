@@ -34,6 +34,8 @@ export default function TradingChannels() {
   const [maxError, setMaxError] = useState(null);
   const [trendState, setTrendState] = useState(null);
   const [trendBusy, setTrendBusy] = useState(false);
+  const [leadState, setLeadState] = useState(null);
+  const [leadBusy, setLeadBusy] = useState(false);
   const [shortState, setShortState] = useState(null);
   const [shortBusy, setShortBusy] = useState(false);
 
@@ -71,6 +73,28 @@ export default function TradingChannels() {
   };
 
   
+  const loadLead = async () => {
+    try {
+      const r = await fetch(`${API}/api/agents/alpha_strategist/params`).then((x) => x.json());
+      setLeadState({ enabled: Boolean(r?.params?.leadership_live_enabled), slots: r?.params?.leadership_live_slots ?? 4 });
+    } catch (e) {
+      setLeadState(null);
+    }
+  };
+  const toggleLead = async () => {
+    if (!leadState) return;
+    const next = leadState.enabled ? 'false' : 'true';
+    if (!window.confirm(`Vuoi ${next === 'true' ? 'ATTIVARE' : 'DISATTIVARE'} Leadership live?`)) return;
+    setLeadBusy(true);
+    try {
+      await fetch(`${API}/api/agents/alpha_strategist/set-param?key=leadership_live_enabled&value=${next}`, { method: 'POST' });
+      await loadLead();
+    } catch (e) {
+      setLeadState(null);
+    }
+    setLeadBusy(false);
+  };
+
   const loadShort = async () => {
     try {
       const r = await fetch(`${API}/api/agents/alpha_strategist/params`).then((x) => x.json());
@@ -130,7 +154,7 @@ export default function TradingChannels() {
   };
 
   useEffect(() => { loadMax();
-    loadShort(); loadTrend();
+    loadShort(); loadTrend(); loadLead();
     loadShort(); }, []);
 
   const trendOn = trendState?.enabled;
@@ -201,6 +225,29 @@ export default function TradingChannels() {
         Short su metals e indici. Rounding top + Siffredi + dump gate. Stop e target dopo il fill.
         {shortState ? ` · ${shortState.slots} slot` : ''}
       </Row>
+
+        <Row
+          title="Leadership"
+          color="#38bdf8"
+          badge={leadState?.enabled ? 'LIVE' : 'OFF'}
+          badgeColor={leadState?.enabled ? '#22c55e' : '#64748b'}
+          right={
+            <button
+              onClick={toggleLead}
+              disabled={leadBusy || !leadState}
+              style={{
+                background: leadState?.enabled ? '#ef4444' : '#0ea5e9',
+                color: 'white', border: 'none', borderRadius: 8,
+                padding: '8px 16px', fontWeight: 700, cursor: 'pointer',
+              }}
+            >
+              {leadBusy ? '…' : leadState?.enabled ? 'Disattiva' : 'Attiva'}
+            </button>
+          }
+        >
+          Solo nel rialzo stretto (SPY batte RSP). Compra chi batte QQQ e sta vicino ai massimi. Target aggressivi.
+          {leadState ? ` · ${leadState.slots} slot` : ''}
+        </Row>
 
         <Row
           title="📈 Trend Leadership"
